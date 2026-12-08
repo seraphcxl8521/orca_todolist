@@ -486,6 +486,12 @@
       padding: 20px;
     }
 
+    .export-button {
+      display: block;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
     .section-heading {
       display: flex;
       align-items: center;
@@ -1289,6 +1295,13 @@
               <h2 id="tasks-heading">今日待办</h2>
               <span class="pomo-total">🍅 {{ todayPomos }}</span>
             </div>
+
+            <button
+              class="button export-button"
+              type="button"
+              aria-label="导出今日记录为 Markdown"
+              @click="exportToday"
+            >导出今日记录为 Markdown</button>
 
             <form class="add-form" @submit.prevent="addTask">
               <button class="add-symbol" type="submit" aria-label="添加任务" @mousedown.prevent>+</button>
@@ -2271,6 +2284,37 @@
               document.removeEventListener("keydown", handleImmersiveKeydown, true);
             });
 
+            function exportToday() {
+              const key = todayKey.value;
+              const day = data.value.days[key] || { pomos: 0, tasks: [] };
+              const taskLines = day.tasks.length
+                ? day.tasks.map((task) => {
+                  const title = task.title.replace(/\r\n?|\n/g, " ");
+                  return `- [${task.done ? "x" : " "}] ${title} — ${task.pomos} 个番茄`;
+                }).join("\n")
+                : "- 今天还没有任务";
+              const markdown = [
+                `# ${longDateText(key)} 今日记录`,
+                "",
+                `- 日期：${key}`,
+                `- 当天番茄数：${day.pomos}`,
+                "",
+                "## 今日待办",
+                "",
+                taskLines,
+                ""
+              ].join("\n");
+              const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = `pomo-todo-${key}.md`;
+              document.body.append(link);
+              link.click();
+              link.remove();
+              URL.revokeObjectURL(url);
+            }
+
             return {
               storageNotice: notice,
               todayKey,
@@ -2296,6 +2340,7 @@
               selectPreset: pomodoro.selectPreset,
               toggleTimer: pomodoro.toggle,
               resetTimer: pomodoro.reset,
+              exportToday,
               newTaskTitle: tasks.newTaskTitle,
               taskFeedback: tasks.taskFeedback,
               selectedTaskId: tasks.selectedTaskId,
