@@ -264,6 +264,37 @@
       --accent-soft: var(--rest-soft);
     }
 
+    .stats-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .stats-card h2 {
+      margin: 4px 0 0;
+      font-size: 18px;
+      letter-spacing: -0.025em;
+    }
+
+    .stats-value {
+      margin: 0;
+      color: var(--focus);
+      font-size: 34px;
+      font-weight: 760;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .stats-value-unit {
+      margin-left: 4px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
     .timer-topline {
       display: flex;
       align-items: center;
@@ -894,6 +925,7 @@
 
       .timer-card,
       .tasks-card,
+      .stats-card,
       .calendar-card {
         padding: 16px;
       }
@@ -1013,6 +1045,14 @@
                 <template v-else>点击任务标题开始专注</template>
               </p>
             </div>
+          </section>
+
+          <section class="card stats-card" aria-labelledby="stats-heading">
+            <div>
+              <p class="section-kicker">今日专注</p>
+              <h2 id="stats-heading">今日已完成番茄次数</h2>
+            </div>
+            <p class="stats-value" aria-live="polite">{{ todayPomos }}<span class="stats-value-unit">次</span></p>
           </section>
 
           <section class="card tasks-card" aria-labelledby="tasks-heading">
