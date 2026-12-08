@@ -14,16 +14,16 @@
       --control: #FBFAF8;
       --text: #25231F;
       --muted: #6C6862;
-      --line: #D8D4CE;
-      --line-strong: #A9A39A;
-      --focus: #E5533D;
-      --focus-soft: rgba(229, 83, 61, 0.10);
+      --line: #807A73;
+      --line-strong: #6F6962;
+      --focus: #B63A26;
+      --focus-soft: rgba(182, 58, 38, 0.10);
       --focus-contrast: #FFFFFF;
-      --rest: #3D8B5E;
-      --rest-soft: rgba(61, 139, 94, 0.11);
+      --rest: #2F714A;
+      --rest-soft: rgba(47, 113, 74, 0.11);
       --today-bg: #F2E3DE;
       --danger: #B94132;
-      --focus-ring: rgba(229, 83, 61, 0.35);
+      --focus-ring: rgba(182, 58, 38, 0.35);
       --radius-lg: 20px;
       --radius-md: 14px;
       --radius-sm: 10px;
@@ -38,8 +38,8 @@
       --control: #F7FBFD;
       --text: #172532;
       --muted: #526B7A;
-      --line: #CBDCE5;
-      --line-strong: #8EA9B8;
+      --line: #6F8D9C;
+      --line-strong: #526B7A;
       --focus: #0B6F9E;
       --focus-soft: rgba(11, 111, 158, 0.10);
       --focus-contrast: #FFFFFF;
@@ -58,8 +58,8 @@
         --control: #202329;
         --text: #F1EEE9;
         --muted: #AAA6A0;
-        --line: #383C45;
-        --line-strong: #565B66;
+        --line: #6A707C;
+        --line-strong: #8A909C;
         --focus: #F06A55;
         --focus-soft: rgba(240, 106, 85, 0.13);
         --focus-contrast: #1A1715;
@@ -77,8 +77,8 @@
         --control: #172A35;
         --text: #ECF6FA;
         --muted: #A7BCC7;
-        --line: #2A4553;
-        --line-strong: #4D6C7B;
+        --line: #668697;
+        --line-strong: #7A9AAB;
         --focus: #4EB5E1;
         --focus-soft: rgba(78, 181, 225, 0.14);
         --focus-contrast: #07171F;
@@ -408,6 +408,36 @@
       margin-top: 16px;
     }
 
+    .preset-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .preset-button {
+      min-height: 34px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 5px 14px;
+      background: var(--control);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .preset-button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .preset-button.is-selected {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--focus-contrast);
+    }
+
     .button {
       min-height: 42px;
       border-radius: var(--radius-sm);
@@ -502,6 +532,10 @@
 
     .add-symbol {
       flex: 0 0 auto;
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
       color: var(--muted);
       font-size: 20px;
       line-height: 1;
@@ -520,6 +554,12 @@
     .add-input::placeholder {
       color: var(--muted);
       opacity: 1;
+    }
+
+    .task-feedback {
+      margin: -4px 4px 10px;
+      color: var(--danger);
+      font-size: 12px;
     }
 
     .task-list,
@@ -1033,6 +1073,18 @@
                 ></span>
               </div>
 
+              <div class="preset-row" role="group" aria-label="时间方案">
+                <button
+                  v-for="preset in presetOptions"
+                  :key="preset.key"
+                  class="preset-button"
+                  :class="{ 'is-selected': activePreset === preset.key }"
+                  type="button"
+                  :aria-pressed="activePreset === preset.key"
+                  @click="selectPreset(preset.key)"
+                >{{ preset.label }}</button>
+              </div>
+
               <div class="action-row">
                 <button class="button button-primary" type="button" @click="toggleTimer">
                   {{ isRunning ? '暂停' : '开始' }}
@@ -1062,7 +1114,7 @@
             </div>
 
             <form class="add-form" @submit.prevent="addTask">
-              <span class="add-symbol" aria-hidden="true">+</span>
+              <button class="add-symbol" type="submit" aria-label="添加任务" @mousedown.prevent>+</button>
               <label class="visually-hidden" for="new-task">添加任务</label>
               <input
                 id="new-task"
@@ -1071,9 +1123,12 @@
                 type="text"
                 autocomplete="off"
                 placeholder="添加任务，回车确认"
+                :aria-invalid="taskFeedback ? 'true' : undefined"
+                :aria-describedby="taskFeedback ? 'task-feedback' : undefined"
                 @keydown.enter.prevent="addTask"
               >
             </form>
+            <p v-if="taskFeedback" id="task-feedback" class="task-feedback" role="status">{{ taskFeedback }}</p>
 
             <ul v-if="currentTasks.length" class="task-list">
               <li
@@ -1203,12 +1258,40 @@
       const STORAGE_KEY = "pomo-todo:v1";
       const THEME_STORAGE_KEY = "pomo-todo:theme:v1";
       const DATA_VERSION = 1;
-      const PHASES = {
-        focus: { label: "专注", seconds: 25 * 60 },
-        shortBreak: { label: "短休", seconds: 5 * 60 },
-        longBreak: { label: "长休", seconds: 15 * 60 }
+      const PHASE_LABELS = {
+        focus: "专注",
+        shortBreak: "短休",
+        longBreak: "长休"
       };
+      const TIME_PRESETS = {
+        standard: {
+          label: "标准",
+          minutes: { focus: 25, shortBreak: 5, longBreak: 15 }
+        },
+        quick: {
+          label: "极速",
+          minutes: { focus: 10, shortBreak: 3, longBreak: 10 }
+        },
+        deep: {
+          label: "深度",
+          minutes: { focus: 45, shortBreak: 10, longBreak: 15 }
+        }
+      };
+      const PRESET_OPTIONS = Object.entries(TIME_PRESETS).map(([key, preset]) => ({
+        key,
+        label: preset.label
+      }));
       const WEEK_LABELS = ["一", "二", "三", "四", "五", "六", "日"];
+
+      function buildPhases(presetKey) {
+        const minutes = TIME_PRESETS[presetKey].minutes;
+        return Object.fromEntries(
+          Object.entries(PHASE_LABELS).map(([key, label]) => [
+            key,
+            { label, seconds: minutes[key] * 60 }
+          ])
+        );
+      }
 
       function createEmptyData() {
         return { version: DATA_VERSION, days: {} };
@@ -1407,10 +1490,12 @@
 
       function useTasks(data, currentDate) {
         const newTaskTitle = Vue.ref("");
+        const taskFeedback = Vue.ref("");
         const selectedTaskId = Vue.ref(null);
         const editingTaskId = Vue.ref(null);
         const editingTitle = Vue.ref("");
         let renameTaskId = null;
+        let taskFeedbackTimerId = null;
 
         const currentDay = Vue.computed(() => data.value.days[currentDate.value] || null);
         const currentTasks = Vue.computed(() => currentDay.value ? currentDay.value.tasks : []);
@@ -1427,11 +1512,33 @@
           return data.value.days[key];
         }
 
+        function clearTaskFeedback() {
+          if (taskFeedbackTimerId !== null) {
+            window.clearTimeout(taskFeedbackTimerId);
+            taskFeedbackTimerId = null;
+          }
+          taskFeedback.value = "";
+        }
+
+        function showTaskFeedback() {
+          taskFeedback.value = "先写点内容再添加";
+          if (taskFeedbackTimerId !== null) {
+            window.clearTimeout(taskFeedbackTimerId);
+          }
+          taskFeedbackTimerId = window.setTimeout(() => {
+            taskFeedback.value = "";
+            taskFeedbackTimerId = null;
+          }, 2000);
+        }
+
         function addTask() {
           const title = newTaskTitle.value.trim();
           if (!title) {
+            showTaskFeedback();
             return;
           }
+
+          clearTaskFeedback();
 
           ensureCurrentDay().tasks.push({
             id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
@@ -1539,8 +1646,11 @@
           { deep: true }
         );
 
+        Vue.onUnmounted(clearTaskFeedback);
+
         return {
           newTaskTitle,
+          taskFeedback,
           selectedTaskId,
           currentTasks,
           currentTask,
@@ -1666,23 +1776,35 @@
       }
 
       function usePomodoro(now, onFocusComplete) {
+        const activePreset = Vue.ref("standard");
+        const PHASES = Vue.computed(() => buildPhases(activePreset.value));
         const phase = Vue.ref("focus");
         const isRunning = Vue.ref(false);
-        const remainingMs = Vue.ref(PHASES.focus.seconds * 1000);
+        const remainingMs = Vue.ref(PHASES.value.focus.seconds * 1000);
         const completedFocusInRound = Vue.ref(0);
         const flashUntil = Vue.ref(0);
         let endTime = null;
-        let intervalId = null;
+        let timerIntervalId = null;
 
-        const phaseLabel = Vue.computed(() => PHASES[phase.value].label);
+        const phaseLabel = Vue.computed(() => PHASES.value[phase.value].label);
         const isRestPhase = Vue.computed(() => phase.value !== "focus");
-        const durationMs = Vue.computed(() => PHASES[phase.value].seconds * 1000);
+        const durationMs = Vue.computed(() => PHASES.value[phase.value].seconds * 1000);
         const displaySeconds = Vue.computed(() => Math.max(0, Math.ceil(remainingMs.value / 1000)));
         const formattedTime = Vue.computed(() => {
           const minutes = Math.floor(displaySeconds.value / 60);
           const seconds = displaySeconds.value % 60;
           return `${padNumber(minutes, 2)}:${padNumber(seconds, 2)}`;
         });
+
+        function stopCountdown() {
+          if (timerIntervalId !== null) {
+            window.clearInterval(timerIntervalId);
+            timerIntervalId = null;
+          }
+          isRunning.value = false;
+          endTime = null;
+        }
+
         const ringCircumference = 2 * Math.PI * 104;
         const ringDashOffset = Vue.computed(() => {
           const ratio = Math.min(1, Math.max(0, remainingMs.value / durationMs.value));
@@ -1700,17 +1822,15 @@
         }
 
         function switchPhase(nextPhase) {
+          stopCountdown();
           phase.value = nextPhase;
-          remainingMs.value = PHASES[nextPhase].seconds * 1000;
-          isRunning.value = false;
-          endTime = null;
+          remainingMs.value = PHASES.value[nextPhase].seconds * 1000;
           updateTitle();
         }
 
         function completePhase() {
           const finishedPhase = phase.value;
-          isRunning.value = false;
-          endTime = null;
+          stopCountdown();
           remainingMs.value = 0;
           flashUntil.value = Date.now() + 8000;
           if (window.PomodoroSound) {
@@ -1753,6 +1873,9 @@
           if (isRunning.value) {
             return;
           }
+          if (remainingMs.value <= 0) {
+            return;
+          }
           flashUntil.value = 0;
           if (window.PomodoroSound) {
             window.PomodoroSound.prime();
@@ -1760,6 +1883,9 @@
           endTime = Date.now() + remainingMs.value;
           isRunning.value = true;
           tick();
+          if (isRunning.value) {
+            timerIntervalId = window.setInterval(tick, 1000);
+          }
         }
 
         function pause() {
@@ -1767,8 +1893,7 @@
             return;
           }
           remainingMs.value = Math.max(0, endTime - Date.now());
-          isRunning.value = false;
-          endTime = null;
+          stopCountdown();
           updateTitle();
         }
 
@@ -1781,9 +1906,20 @@
         }
 
         function reset() {
-          isRunning.value = false;
-          endTime = null;
+          stopCountdown();
           remainingMs.value = durationMs.value;
+          flashUntil.value = 0;
+          updateTitle();
+        }
+
+        function selectPreset(presetKey) {
+          if (presetKey === activePreset.value || !TIME_PRESETS[presetKey]) {
+            return;
+          }
+          stopCountdown();
+          activePreset.value = presetKey;
+          phase.value = "focus";
+          remainingMs.value = PHASES.value.focus.seconds * 1000;
           flashUntil.value = 0;
           updateTitle();
         }
@@ -1814,20 +1950,19 @@
 
         Vue.onMounted(() => {
           updateTitle();
-          intervalId = window.setInterval(tick, 1000);
           document.addEventListener("visibilitychange", tick);
           document.addEventListener("keydown", handleSpaceToggle);
         });
 
         Vue.onUnmounted(() => {
-          if (intervalId !== null) {
-            window.clearInterval(intervalId);
-          }
+          stopCountdown();
           document.removeEventListener("visibilitychange", tick);
           document.removeEventListener("keydown", handleSpaceToggle);
         });
 
         return {
+          activePreset,
+          presetOptions: PRESET_OPTIONS,
           phaseLabel,
           isRestPhase,
           isRunning,
@@ -1835,6 +1970,7 @@
           formattedTime,
           ringCircumference,
           ringDashOffset,
+          selectPreset,
           toggle,
           reset
         };
@@ -1870,6 +2006,8 @@
               themeLabel: theme.themeLabel,
               themeToggleLabel: theme.themeToggleLabel,
               toggleTheme: theme.toggleTheme,
+              activePreset: pomodoro.activePreset,
+              presetOptions: pomodoro.presetOptions,
               phaseLabel: pomodoro.phaseLabel,
               isRestPhase: pomodoro.isRestPhase,
               isRunning: pomodoro.isRunning,
@@ -1877,9 +2015,11 @@
               formattedTime: pomodoro.formattedTime,
               ringCircumference: `${pomodoro.ringCircumference}`,
               ringDashOffset: pomodoro.ringDashOffset,
+              selectPreset: pomodoro.selectPreset,
               toggleTimer: pomodoro.toggle,
               resetTimer: pomodoro.reset,
               newTaskTitle: tasks.newTaskTitle,
+              taskFeedback: tasks.taskFeedback,
               selectedTaskId: tasks.selectedTaskId,
               currentTasks: tasks.currentTasks,
               currentTask: tasks.currentTask,
