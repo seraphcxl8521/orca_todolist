@@ -950,8 +950,8 @@
       }
 
       .theme-toggle {
-        min-height: 32px;
-        padding: 4px 10px;
+        min-height: 44px;
+        padding: 10px 12px;
       }
 
       .layout,
@@ -967,7 +967,7 @@
       .tasks-card,
       .stats-card,
       .calendar-card {
-        padding: 16px;
+        padding: 12px;
       }
 
       .timer-ring-wrap {
@@ -979,27 +979,125 @@
         font-size: 47px;
       }
 
+      .preset-row {
+        width: 100%;
+        gap: 4px;
+      }
+
+      .preset-button {
+        min-height: 44px;
+        padding: 8px 14px;
+      }
+
       .action-row {
         width: 100%;
       }
 
       .button {
         flex: 1 1 0;
+        min-height: 44px;
         padding-inline: 12px;
       }
 
-      .calendar-day,
-      .calendar-blank {
-        min-height: 40px;
+      .add-form {
+        min-height: 44px;
+        padding-inline: 8px;
+      }
+
+      .add-symbol {
+        width: 44px;
+        height: 44px;
+      }
+
+      .add-input,
+      .rename-input {
+        min-height: 44px;
+      }
+
+      .task-row {
+        gap: 6px;
+        padding: 6px 0 6px 8px;
+      }
+
+      .task-checkbox-hit {
+        display: inline-flex;
+        width: 44px;
+        height: 44px;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .task-title-button {
+        min-height: 44px;
+      }
+
+      .delete-task {
+        width: 44px;
+        height: 44px;
+      }
+
+      .calendar-toolbar {
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .month-title {
+        font-size: 18px;
+      }
+
+      .calendar-actions {
+        gap: 2px;
+      }
+
+      .icon-button,
+      .today-button {
+        min-height: 44px;
+      }
+
+      .icon-button {
+        width: 44px;
+      }
+
+      .today-button {
+        min-width: 44px;
+        padding: 4px 8px;
+      }
+
+      .calendar-weekdays {
+        font-size: 11px;
       }
 
       .calendar-grid {
         gap: 2px;
       }
 
-      .task-row {
-        gap: 7px;
-        padding-left: 10px;
+      .calendar-day,
+      .calendar-blank {
+        min-height: 44px;
+      }
+
+      .calendar-day {
+        padding: 2px 0;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .app-shell,
+      .storage-banner {
+        width: calc(100% - 8px);
+      }
+
+      .calendar-card {
+        padding-inline: 0;
+      }
+
+      .calendar-toolbar {
+        padding-inline: 8px;
+      }
+
+      .calendar-grid {
+        gap: 0;
       }
     }
 
@@ -1137,13 +1235,15 @@
                 class="task-row"
                 :class="{ 'is-current': selectedTaskId === task.id }"
               >
-                <input
-                  class="task-checkbox"
-                  type="checkbox"
-                  :checked="task.done"
-                  :aria-label="task.done ? `标记 ${task.title} 为未完成` : `完成 ${task.title}`"
-                  @change="toggleTask(task)"
-                >
+                <label class="task-checkbox-hit">
+                  <input
+                    class="task-checkbox"
+                    type="checkbox"
+                    :checked="task.done"
+                    :aria-label="task.done ? `标记 ${task.title} 为未完成` : `完成 ${task.title}`"
+                    @change="toggleTask(task)"
+                  >
+                </label>
 
                 <template v-if="editingTaskId === task.id">
                   <label class="visually-hidden" :for="`rename-${task.id}`">修改任务标题</label>
