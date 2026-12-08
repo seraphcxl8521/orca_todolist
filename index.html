@@ -1101,6 +1101,66 @@
       }
     }
 
+    .immersive-open {
+      display: block;
+      margin: 10px auto 0;
+    }
+
+    .timer-card.is-immersive {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: var(--bg);
+    }
+
+    .timer-card.is-immersive > :not(.immersive-layer) {
+      display: none;
+    }
+
+    .immersive-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: clamp(20px, 4vw, 56px);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .immersive-time {
+      max-width: 100%;
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(80px, 20vw, 260px);
+      font-weight: 760;
+      letter-spacing: -0.06em;
+      line-height: 0.9;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      white-space: nowrap;
+    }
+
+    .immersive-exit {
+      position: absolute;
+      top: clamp(16px, 3vw, 32px);
+      right: clamp(16px, 3vw, 32px);
+      min-height: 44px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 8px 20px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .immersive-exit:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *,
       *::before,
@@ -1134,7 +1194,7 @@
 
       <main class="layout">
         <div class="left-column">
-          <section class="card timer-card" :class="{ 'is-rest': isRestPhase }" aria-labelledby="timer-heading">
+          <section ref="timerCard" class="card timer-card" :class="{ 'is-rest': isRestPhase, 'is-immersive': isImmersive }" aria-labelledby="timer-heading">
             <div class="timer-topline">
               <p id="timer-heading" class="section-kicker">番茄钟</p>
               <span class="phase-pill">{{ phaseLabel }}</span>
@@ -1190,10 +1250,29 @@
                 <button class="button" type="button" @click="resetTimer">重置</button>
               </div>
 
+              <button
+                ref="immersiveOpenButton"
+                class="button immersive-open"
+                type="button"
+                aria-label="进入沉浸专注"
+                @click="enterImmersive"
+              >沉浸专注</button>
+
               <p class="binding-line">
                 <template v-if="currentTask">当前任务：<strong>{{ currentTask.title }}</strong></template>
                 <template v-else>点击任务标题开始专注</template>
               </p>
+            </div>
+
+            <div v-if="isImmersive" class="immersive-layer" role="dialog" aria-modal="true" aria-label="沉浸专注">
+              <p class="immersive-time" role="timer" aria-label="沉浸倒计时">{{ formattedTime }}</p>
+              <button
+                ref="immersiveExitButton"
+                class="immersive-exit"
+                type="button"
+                aria-label="退出沉浸专注"
+                @click="exitImmersive"
+              >退出</button>
             </div>
           </section>
 
@@ -2099,9 +2178,108 @@
               tasks.incrementTaskPomo(tasks.selectedTaskId.value);
             });
 
+            const isImmersive = Vue.ref(false);
+            const timerCard = Vue.ref(null);
+            const immersiveOpenButton = Vue.ref(null);
+            const immersiveExitButton = Vue.ref(null);
+
+            function leaveImmersive() {
+              isImmersive.value = false;
+              Vue.nextTick(() => immersiveOpenButton.value?.focus());
+            }
+
+            function handleFullscreenChange() {
+              const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+              if (isImmersive.value && !fullscreenElement) {
+                leaveImmersive();
+              }
+            }
+
+            async function enterImmersive() {
+              if (isImmersive.value) {
+                return;
+              }
+
+              isImmersive.value = true;
+              Vue.nextTick(() => immersiveExitButton.value?.focus());
+
+              const element = timerCard.value;
+              if (!element) {
+                return;
+              }
+
+              try {
+                if (typeof element.requestFullscreen === "function") {
+                  await element.requestFullscreen();
+                } else if (typeof element.webkitRequestFullscreen === "function") {
+                  await element.webkitRequestFullscreen();
+                }
+              } catch (_) {
+                // Keep the overlay active when fullscreen is unavailable or denied.
+              }
+            }
+
+            async function exitImmersive() {
+              const fullscreenElement = document.fullscreenElement || document.webkitFullscreenElement;
+              if (fullscreenElement) {
+                try {
+                  if (typeof document.exitFullscreen === "function") {
+                    await document.exitFullscreen();
+                  } else if (typeof document.webkitExitFullscreen === "function") {
+                    document.webkitExitFullscreen();
+                  }
+                } catch (_) {}
+              }
+              leaveImmersive();
+            }
+
+            function handleImmersiveKeydown(event) {
+              if (!isImmersive.value) {
+                return;
+              }
+
+              if (event.key === "Escape" || event.code === "Escape") {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                exitImmersive();
+                return;
+              }
+
+              if (
+                event.code === "Space" &&
+                !event.repeat &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                !event.shiftKey
+              ) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                pomodoro.toggle();
+              }
+            }
+
+            Vue.onMounted(() => {
+              document.addEventListener("fullscreenchange", handleFullscreenChange);
+              document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+              document.addEventListener("keydown", handleImmersiveKeydown, true);
+            });
+
+            Vue.onUnmounted(() => {
+              document.removeEventListener("fullscreenchange", handleFullscreenChange);
+              document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+              document.removeEventListener("keydown", handleImmersiveKeydown, true);
+            });
+
             return {
               storageNotice: notice,
               todayKey,
+              timerCard,
+              isImmersive,
+              immersiveOpenButton,
+              immersiveExitButton,
+              enterImmersive,
+              exitImmersive,
               weekdayText,
               themeLabel: theme.themeLabel,
               themeToggleLabel: theme.themeToggleLabel,
