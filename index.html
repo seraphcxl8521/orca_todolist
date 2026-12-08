@@ -20,6 +20,7 @@
       --focus-soft: rgba(229, 83, 61, 0.10);
       --focus-contrast: #FFFFFF;
       --rest: #3D8B5E;
+      --rest-soft: rgba(61, 139, 94, 0.11);
       --today-bg: #F2E3DE;
       --danger: #B94132;
       --focus-ring: rgba(229, 83, 61, 0.35);
@@ -28,6 +29,25 @@
       --radius-sm: 10px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       font-synthesis: none;
+    }
+
+    :root[data-theme="ice"] {
+      --bg: #F3F8FB;
+      --surface: #FFFFFF;
+      --surface-soft: #E7F0F5;
+      --control: #F7FBFD;
+      --text: #172532;
+      --muted: #526B7A;
+      --line: #CBDCE5;
+      --line-strong: #8EA9B8;
+      --focus: #0B6F9E;
+      --focus-soft: rgba(11, 111, 158, 0.10);
+      --focus-contrast: #FFFFFF;
+      --rest: #23745C;
+      --rest-soft: rgba(35, 116, 92, 0.11);
+      --today-bg: #DCECF3;
+      --danger: #B83A4B;
+      --focus-ring: rgba(11, 111, 158, 0.32);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -44,9 +64,29 @@
         --focus-soft: rgba(240, 106, 85, 0.13);
         --focus-contrast: #1A1715;
         --rest: #65B382;
+        --rest-soft: rgba(101, 179, 130, 0.14);
         --today-bg: #352824;
         --danger: #FF8B7B;
         --focus-ring: rgba(240, 106, 85, 0.42);
+      }
+
+      :root[data-theme="ice"] {
+        --bg: #0F1B23;
+        --surface: #142530;
+        --surface-soft: #1B303C;
+        --control: #172A35;
+        --text: #ECF6FA;
+        --muted: #A7BCC7;
+        --line: #2A4553;
+        --line-strong: #4D6C7B;
+        --focus: #4EB5E1;
+        --focus-soft: rgba(78, 181, 225, 0.14);
+        --focus-contrast: #07171F;
+        --rest: #68D39B;
+        --rest-soft: rgba(104, 211, 155, 0.14);
+        --today-bg: #173746;
+        --danger: #FF8B9A;
+        --focus-ring: rgba(78, 181, 225, 0.42);
       }
     }
 
@@ -150,12 +190,47 @@
       letter-spacing: -0.035em;
     }
 
+    .header-actions {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 12px;
+    }
+
     .date-stamp {
       flex: 0 0 auto;
       color: var(--muted);
       font-size: 14px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      min-height: 36px;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: var(--control);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--focus);
+      color: var(--focus);
+    }
+
+    .theme-toggle-mark {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--focus);
+      box-shadow: 0 0 0 3px var(--focus-soft);
     }
 
     .layout {
@@ -186,7 +261,7 @@
 
     .timer-card.is-rest {
       --accent: var(--rest);
-      --accent-soft: rgba(61, 139, 94, 0.11);
+      --accent-soft: var(--rest-soft);
     }
 
     .timer-topline {
@@ -793,9 +868,19 @@
         font-size: 22px;
       }
 
+      .header-actions {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
       .date-stamp {
-        padding-top: 4px;
         font-size: 12px;
+      }
+
+      .theme-toggle {
+        min-height: 32px;
+        padding: 4px 10px;
       }
 
       .layout,
@@ -868,7 +953,13 @@
           <span class="brand-mark" aria-hidden="true"></span>
           <h1>番茄待办</h1>
         </div>
-        <div class="date-stamp">{{ todayKey }} {{ weekdayText(todayKey) }}</div>
+        <div class="header-actions">
+          <div class="date-stamp">{{ todayKey }} {{ weekdayText(todayKey) }}</div>
+          <button class="theme-toggle" type="button" :aria-label="themeToggleLabel" @click="toggleTheme">
+            <span class="theme-toggle-mark" aria-hidden="true"></span>
+            <span>{{ themeLabel }}</span>
+          </button>
+        </div>
       </header>
 
       <main class="layout">
@@ -1070,6 +1161,7 @@
       "use strict";
 
       const STORAGE_KEY = "pomo-todo:v1";
+      const THEME_STORAGE_KEY = "pomo-todo:theme:v1";
       const DATA_VERSION = 1;
       const PHASES = {
         focus: { label: "专注", seconds: 25 * 60 },
@@ -1239,6 +1331,38 @@
         );
 
         return { data, notice };
+      }
+
+      function useTheme() {
+        const theme = Vue.ref("fire");
+
+        try {
+          if (window.localStorage.getItem(THEME_STORAGE_KEY) === "ice") {
+            theme.value = "ice";
+          }
+        } catch (error) {
+        }
+
+        const themeLabel = Vue.computed(() => theme.value === "fire" ? "火焰" : "冰山");
+        const themeToggleLabel = Vue.computed(() => theme.value === "fire" ? "切换到冰山主题" : "切换到火焰主题");
+
+        function toggleTheme() {
+          theme.value = theme.value === "fire" ? "ice" : "fire";
+        }
+
+        Vue.watch(
+          theme,
+          (value) => {
+            document.documentElement.dataset.theme = value;
+            try {
+              window.localStorage.setItem(THEME_STORAGE_KEY, value);
+            } catch (error) {
+            }
+          },
+          { immediate: true }
+        );
+
+        return { themeLabel, themeToggleLabel, toggleTheme };
       }
 
       function useTasks(data, currentDate) {
@@ -1624,10 +1748,35 @@
           updateTitle();
         }
 
+        function handleSpaceToggle(event) {
+          if (
+            event.code !== "Space" ||
+            event.repeat ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.altKey ||
+            event.shiftKey
+          ) {
+            return;
+          }
+
+          const target = event.target;
+          if (
+            target instanceof Element &&
+            target.closest("input, textarea, select, button, [contenteditable]:not([contenteditable='false']), [role='textbox']")
+          ) {
+            return;
+          }
+
+          event.preventDefault();
+          toggle();
+        }
+
         Vue.onMounted(() => {
           updateTitle();
           intervalId = window.setInterval(tick, 1000);
           document.addEventListener("visibilitychange", tick);
+          document.addEventListener("keydown", handleSpaceToggle);
         });
 
         Vue.onUnmounted(() => {
@@ -1635,6 +1784,7 @@
             window.clearInterval(intervalId);
           }
           document.removeEventListener("visibilitychange", tick);
+          document.removeEventListener("keydown", handleSpaceToggle);
         });
 
         return {
@@ -1658,6 +1808,7 @@
             const { data, notice } = useStorage();
             const tasks = useTasks(data, todayKey);
             const calendar = useCalendar(data, todayKey);
+            const theme = useTheme();
 
             function addPomoToDay() {
               const key = todayKey.value;
@@ -1676,6 +1827,9 @@
               storageNotice: notice,
               todayKey,
               weekdayText,
+              themeLabel: theme.themeLabel,
+              themeToggleLabel: theme.themeToggleLabel,
+              toggleTheme: theme.toggleTheme,
               phaseLabel: pomodoro.phaseLabel,
               isRestPhase: pomodoro.isRestPhase,
               isRunning: pomodoro.isRunning,
