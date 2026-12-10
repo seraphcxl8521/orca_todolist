@@ -84,6 +84,44 @@
       --label-font: "SFMono-Regular", "SF Mono", "Menlo", "PingFang SC", monospace;
     }
 
+    :root[data-theme="forest"] {
+      --bg: #E7EBDD;
+      --surface: #F5F7EE;
+      --surface-raised: #FBFCF4;
+      --surface-soft: #DCE5D2;
+      --control: #EDF2E5;
+      --text: #17251B;
+      --muted: #526457;
+      --line: #758577;
+      --line-strong: #5B6D5E;
+      --focus: #2C6246;
+      --focus-strong: #1C4932;
+      --focus-soft: rgba(44, 98, 70, 0.11);
+      --focus-contrast: #F7FFF8;
+      --rest: #8A5B22;
+      --rest-soft: rgba(138, 91, 34, 0.12);
+      --today-bg: #D9E7C6;
+      --danger: #A12E36;
+      --focus-ring: rgba(44, 98, 70, 0.30);
+      --ambient-a: rgba(74, 113, 72, 0.13);
+      --ambient-b: rgba(172, 139, 73, 0.11);
+      --page-texture:
+        repeating-linear-gradient(105deg, rgba(53, 83, 56, 0.07) 0 1px, transparent 1px 22px),
+        radial-gradient(ellipse, rgba(68, 91, 61, 0.10) 0 0.7px, transparent 1.2px);
+      --page-texture-size: 22px 22px, 9px 12px;
+      --card-glow: radial-gradient(ellipse at 50% 8%, rgba(72, 112, 74, 0.16), transparent 58%);
+      --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.68) inset, 0 22px 58px rgba(43, 68, 44, 0.10);
+      --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.78) inset, 0 8px 22px rgba(43, 68, 44, 0.08);
+      --radius-lg: 28px 7px 28px 7px;
+      --radius-md: 18px 5px 18px 5px;
+      --radius-sm: 12px 4px 12px 4px;
+      --theme-radius: 18px 5px 18px 5px;
+      --body-font: "Optima", "Candara", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --display-font: "Rockwell", "Copperplate", "Kaiti SC", "STKaiti", "KaiTi", serif;
+      --clock-font: "Rockwell", "Courier New", "Songti SC", serif;
+      --label-font: "Gill Sans", "Trebuchet MS", "PingFang SC", sans-serif;
+    }
+
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #171310;
@@ -140,6 +178,35 @@
         --card-glow: linear-gradient(135deg, rgba(143, 219, 242, 0.08), transparent 42%);
         --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 24px 62px rgba(0, 0, 0, 0.22);
         --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 22px rgba(0, 0, 0, 0.14);
+      }
+
+      :root[data-theme="forest"] {
+        --bg: #0F1812;
+        --surface: #17251B;
+        --surface-raised: #1D2E21;
+        --surface-soft: #263A2C;
+        --control: #203226;
+        --text: #EDF3E8;
+        --muted: #B3C2B4;
+        --line: #667A6B;
+        --line-strong: #839889;
+        --focus: #92D2A9;
+        --focus-strong: #B5E6C4;
+        --focus-soft: rgba(146, 210, 169, 0.13);
+        --focus-contrast: #0C1A10;
+        --rest: #E4BB72;
+        --rest-soft: rgba(228, 187, 114, 0.13);
+        --today-bg: #31472D;
+        --danger: #FF9790;
+        --focus-ring: rgba(146, 210, 169, 0.38);
+        --ambient-a: rgba(85, 150, 98, 0.13);
+        --ambient-b: rgba(186, 142, 66, 0.10);
+        --page-texture:
+          repeating-linear-gradient(105deg, rgba(189, 218, 190, 0.055) 0 1px, transparent 1px 22px),
+          radial-gradient(ellipse, rgba(188, 216, 189, 0.075) 0 0.7px, transparent 1.2px);
+        --card-glow: radial-gradient(ellipse at 50% 8%, rgba(107, 177, 122, 0.15), transparent 58%);
+        --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 24px 64px rgba(0, 0, 0, 0.24);
+        --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 22px rgba(0, 0, 0, 0.15);
       }
     }
 
@@ -1275,6 +1342,87 @@
 
     :root[data-theme="ice"] .stats-card::before {
       border-radius: 0;
+    }
+
+    :root[data-theme="forest"] .brand-mark {
+      width: 25px;
+      height: 17px;
+      border: 1px solid var(--focus-strong);
+      border-radius: 100% 0 100% 0;
+      background:
+        linear-gradient(25deg, transparent 47%, var(--focus-contrast) 48% 51%, transparent 52%),
+        linear-gradient(145deg, var(--focus-strong), var(--focus));
+      box-shadow: 0 0 0 4px var(--focus-soft), 0 8px 20px var(--focus-soft);
+      transform: rotate(-18deg);
+    }
+
+    :root[data-theme="forest"] .brand-mark::after {
+      right: auto;
+      bottom: -9px;
+      left: 2px;
+      width: 1px;
+      height: 12px;
+      border-radius: 0;
+      background: var(--focus-strong);
+      opacity: 0.55;
+      transform: rotate(44deg);
+      transform-origin: top;
+    }
+
+    :root[data-theme="forest"] .theme-toggle-mark {
+      width: 11px;
+      height: 7px;
+      border: 1px solid var(--focus-strong);
+      border-radius: 100% 0 100% 0;
+      background: var(--focus-soft);
+      box-shadow: 0 0 0 3px var(--focus-soft);
+      transform: rotate(-20deg);
+    }
+
+    :root[data-theme="forest"] .timer-ring-wrap::after {
+      background:
+        repeating-conic-gradient(from -2deg, var(--line-strong) 0deg 1.1deg, transparent 1.1deg 12deg),
+        repeating-conic-gradient(from -2deg, var(--line-strong) 0deg 0.45deg, transparent 0.45deg 24deg);
+      opacity: 0.24;
+    }
+
+    :root[data-theme="forest"] .round-dot {
+      border-radius: 70% 0 70% 0;
+      transform: rotate(45deg);
+    }
+
+    :root[data-theme="forest"] .round-dot::after {
+      inset: 5px 4px 5px 5px;
+      border-radius: 70% 0 70% 0;
+    }
+
+    :root[data-theme="forest"] .round-dot.is-filled {
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+
+    :root[data-theme="forest"] .preset-row {
+      border-radius: 16px 5px 16px 5px;
+    }
+
+    :root[data-theme="forest"] .preset-button {
+      border-radius: 11px 3px 11px 3px;
+    }
+
+    :root[data-theme="forest"] .phase-pill {
+      border-radius: 12px 3px 12px 3px;
+    }
+
+    :root[data-theme="forest"] .phase-pill::before {
+      width: 8px;
+      height: 5px;
+      border-radius: 100% 0 100% 0;
+      transform: rotate(-25deg);
+    }
+
+    :root[data-theme="forest"] .stats-card::before {
+      width: 5px;
+      border-radius: 70% 0 70% 0;
+      background: linear-gradient(180deg, var(--focus-strong), var(--focus));
     }
 
     .timer-card.is-running .phase-pill::before {
@@ -2450,20 +2598,27 @@
       }
 
       function useTheme() {
+        const themeNames = ["fire", "ice", "forest"];
+        const themeLabels = { fire: "火焰", ice: "冰山", forest: "森林" };
         const theme = Vue.ref("fire");
 
         try {
-          if (window.localStorage.getItem(THEME_STORAGE_KEY) === "ice") {
-            theme.value = "ice";
+          const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+          if (themeNames.includes(storedTheme)) {
+            theme.value = storedTheme;
           }
         } catch (error) {
         }
 
-        const themeLabel = Vue.computed(() => theme.value === "fire" ? "火焰" : "冰山");
-        const themeToggleLabel = Vue.computed(() => theme.value === "fire" ? "切换到冰山主题" : "切换到火焰主题");
+        const nextThemeName = Vue.computed(() => {
+          const currentIndex = themeNames.indexOf(theme.value);
+          return themeNames[(currentIndex + 1) % themeNames.length];
+        });
+        const themeLabel = Vue.computed(() => themeLabels[theme.value]);
+        const themeToggleLabel = Vue.computed(() => `切换到${themeLabels[nextThemeName.value]}主题`);
 
         function toggleTheme() {
-          theme.value = theme.value === "fire" ? "ice" : "fire";
+          theme.value = nextThemeName.value;
         }
 
         Vue.watch(
