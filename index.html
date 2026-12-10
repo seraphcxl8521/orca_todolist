@@ -1676,8 +1676,9 @@
       height: 11px;
       border-radius: 0;
       background: var(--focus);
-      box-shadow: 0 0 0 3px var(--focus-soft);
+      box-shadow: none;
       clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      filter: drop-shadow(0 0 3px var(--focus-soft));
       transform: none;
     }
 
@@ -1732,7 +1733,14 @@
       width: 9px;
       height: 9px;
       border-radius: 0;
+      box-shadow: none;
       clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      filter: drop-shadow(0 0 3px var(--accent-soft));
+    }
+
+    :root[data-theme="snow"] .timer-card.is-running .phase-pill::before {
+      box-shadow: none;
+      filter: drop-shadow(0 0 4px var(--accent-soft)) drop-shadow(0 0 14px var(--accent));
     }
 
     :root[data-theme="snow"] .stats-card::before {
