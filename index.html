@@ -122,6 +122,44 @@
       --label-font: "Gill Sans", "Trebuchet MS", "PingFang SC", sans-serif;
     }
 
+    :root[data-theme="desert"] {
+      --bg: #F3E4CA;
+      --surface: #FAEFDC;
+      --surface-raised: #FFF8EA;
+      --surface-soft: #E8D2B0;
+      --control: #F3DFC0;
+      --text: #2A2017;
+      --muted: #604D38;
+      --line: #81694A;
+      --line-strong: #624A30;
+      --focus: #A63B1E;
+      --focus-strong: #7E2A12;
+      --focus-soft: rgba(166, 59, 30, 0.12);
+      --focus-contrast: #FFF7E8;
+      --rest: #176667;
+      --rest-soft: rgba(23, 102, 103, 0.13);
+      --today-bg: #E7C795;
+      --danger: #9C2144;
+      --focus-ring: rgba(166, 59, 30, 0.34);
+      --ambient-a: rgba(191, 84, 39, 0.14);
+      --ambient-b: rgba(23, 102, 103, 0.09);
+      --page-texture:
+        repeating-radial-gradient(ellipse 64% 28% at 52% 92%, transparent 0 14px, rgba(98, 74, 48, 0.13) 15px, transparent 16px 30px),
+        repeating-radial-gradient(ellipse 46% 22% at 18% 20%, transparent 0 18px, rgba(166, 59, 30, 0.08) 19px, transparent 20px 36px);
+      --page-texture-size: 280px 180px, 340px 240px;
+      --card-glow: radial-gradient(circle at 78% 6%, rgba(166, 59, 30, 0.17), transparent 34%);
+      --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.68) inset, 0 24px 60px rgba(91, 60, 26, 0.11);
+      --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.76) inset, 0 8px 22px rgba(91, 60, 26, 0.08);
+      --radius-lg: 36px 36px 7px 7px;
+      --radius-md: 20px 20px 5px 5px;
+      --radius-sm: 13px 13px 3px 3px;
+      --theme-radius: 16px 16px 3px 3px;
+      --body-font: "Futura", "Avenir Next", "Century Gothic", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --display-font: "Futura", "Avenir Next Condensed", "Helvetica Neue", "PingFang SC", sans-serif;
+      --clock-font: "Futura", "Avenir Next", "Helvetica Neue", sans-serif;
+      --label-font: "Futura", "Avenir Next", "PingFang SC", sans-serif;
+    }
+
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #171310;
@@ -205,6 +243,35 @@
           repeating-linear-gradient(105deg, rgba(189, 218, 190, 0.055) 0 1px, transparent 1px 22px),
           radial-gradient(ellipse, rgba(188, 216, 189, 0.075) 0 0.7px, transparent 1.2px);
         --card-glow: radial-gradient(ellipse at 50% 8%, rgba(107, 177, 122, 0.15), transparent 58%);
+        --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 24px 64px rgba(0, 0, 0, 0.24);
+        --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 22px rgba(0, 0, 0, 0.15);
+      }
+
+      :root[data-theme="desert"] {
+        --bg: #1A1410;
+        --surface: #251C15;
+        --surface-raised: #2D2118;
+        --surface-soft: #3B2A1D;
+        --control: #34251A;
+        --text: #F8E9D3;
+        --muted: #CEB99D;
+        --line: #967B5C;
+        --line-strong: #B59A79;
+        --focus: #FF9B66;
+        --focus-strong: #FFBE8F;
+        --focus-soft: rgba(255, 155, 102, 0.14);
+        --focus-contrast: #211009;
+        --rest: #72D8C5;
+        --rest-soft: rgba(114, 216, 197, 0.14);
+        --today-bg: #493019;
+        --danger: #FF8FA3;
+        --focus-ring: rgba(255, 155, 102, 0.40);
+        --ambient-a: rgba(255, 155, 102, 0.11);
+        --ambient-b: rgba(75, 177, 165, 0.09);
+        --page-texture:
+          repeating-radial-gradient(ellipse 64% 28% at 52% 92%, transparent 0 14px, rgba(255, 220, 178, 0.095) 15px, transparent 16px 30px),
+          repeating-radial-gradient(ellipse 46% 22% at 18% 20%, transparent 0 18px, rgba(255, 155, 102, 0.065) 19px, transparent 20px 36px);
+        --card-glow: radial-gradient(circle at 78% 6%, rgba(255, 155, 102, 0.16), transparent 34%);
         --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 24px 64px rgba(0, 0, 0, 0.24);
         --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 22px rgba(0, 0, 0, 0.15);
       }
@@ -1425,6 +1492,91 @@
       background: linear-gradient(180deg, var(--focus-strong), var(--focus));
     }
 
+    :root[data-theme="desert"] .brand-mark {
+      width: 30px;
+      height: 22px;
+      border: 0;
+      border-radius: 0;
+      background: radial-gradient(circle at 50% 52%, var(--focus) 0 35%, transparent 37%);
+      box-shadow: 0 0 0 4px var(--focus-soft);
+      transform: none;
+    }
+
+    :root[data-theme="desert"] .brand-mark::after {
+      right: 0;
+      bottom: 1px;
+      left: 0;
+      width: auto;
+      height: 1px;
+      border-radius: 0;
+      background: linear-gradient(90deg, transparent, var(--focus-strong) 12% 88%, transparent);
+      opacity: 0.82;
+    }
+
+    :root[data-theme="desert"] .theme-toggle-mark {
+      width: 11px;
+      height: 11px;
+      border: 1px solid var(--focus-strong);
+      border-radius: 50%;
+      background: linear-gradient(180deg, transparent 0 47%, var(--focus) 48% 61%, transparent 62%);
+      box-shadow: 0 0 0 3px var(--focus-soft);
+      transform: none;
+    }
+
+    :root[data-theme="desert"] .timer-ring-wrap::after {
+      background:
+        repeating-radial-gradient(ellipse 78% 32% at 52% 62%, transparent 0 12px, var(--line-strong) 13px 14px, transparent 15px 30px),
+        repeating-radial-gradient(ellipse 52% 24% at 35% 35%, transparent 0 10px, var(--line-strong) 11px 12px, transparent 13px 26px);
+      background-position: center;
+      background-size: 220px 132px, 280px 170px;
+      opacity: 0.28;
+      -webkit-mask: radial-gradient(circle, transparent 0 58%, #000 59% 97%, transparent 98%);
+      mask: radial-gradient(circle, transparent 0 58%, #000 59% 97%, transparent 98%);
+    }
+
+    :root[data-theme="desert"] .round-dot {
+      border-radius: 9px 9px 2px 2px;
+      transform: none;
+    }
+
+    :root[data-theme="desert"] .round-dot::after {
+      inset: 5px 4px 4px;
+      border-radius: 4px 4px 1px 1px;
+    }
+
+    :root[data-theme="desert"] .round-dot.is-filled {
+      transform: translateY(-1px);
+    }
+
+    :root[data-theme="desert"] .preset-row {
+      border-radius: 22px 22px 4px 4px;
+    }
+
+    :root[data-theme="desert"] .preset-button {
+      border-radius: 18px 18px 2px 2px;
+    }
+
+    :root[data-theme="desert"] .phase-pill {
+      border-radius: 12px 12px 2px 2px;
+    }
+
+    :root[data-theme="desert"] .phase-pill::before {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, currentColor 0 54%, transparent 55% 63%, currentColor 64% 72%, transparent 73%);
+    }
+
+    :root[data-theme="desert"] .stats-card::before {
+      width: 6px;
+      border-radius: 50% 50% 2px 2px;
+      background: linear-gradient(180deg, var(--focus-strong), var(--focus));
+    }
+
+    :root[data-theme="desert"] .immersive-exit {
+      border-radius: var(--radius-sm);
+    }
+
     .timer-card.is-running .phase-pill::before {
       box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent);
     }
@@ -2106,7 +2258,7 @@
         </div>
         <div class="header-actions">
           <div class="date-stamp">{{ todayKey }} {{ weekdayText(todayKey) }}</div>
-          <button class="theme-toggle" type="button" :aria-label="themeToggleLabel" @click="toggleTheme">
+          <button class="theme-toggle" type="button" :aria-label="themeToggleLabel" :data-next-theme="nextThemeName" @click="toggleTheme">
             <span class="theme-toggle-mark" aria-hidden="true"></span>
             <span>{{ themeLabel }}</span>
           </button>
@@ -2598,8 +2750,8 @@
       }
 
       function useTheme() {
-        const themeNames = ["fire", "ice", "forest"];
-        const themeLabels = { fire: "火焰", ice: "冰山", forest: "森林" };
+        const themeNames = ["fire", "ice", "forest", "desert"];
+        const themeLabels = { fire: "火焰", ice: "冰山", forest: "森林", desert: "沙漠" };
         const theme = Vue.ref("fire");
 
         try {
@@ -2633,7 +2785,7 @@
           { immediate: true }
         );
 
-        return { themeLabel, themeToggleLabel, toggleTheme };
+        return { nextThemeName, themeLabel, themeToggleLabel, toggleTheme };
       }
 
       function useTasks(data, currentDate) {
@@ -3324,6 +3476,7 @@
               enterImmersive,
               exitImmersive,
               weekdayText,
+              nextThemeName: theme.nextThemeName,
               themeLabel: theme.themeLabel,
               themeToggleLabel: theme.themeToggleLabel,
               toggleTheme: theme.toggleTheme,
