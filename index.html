@@ -1657,7 +1657,6 @@
         var(--surface-raised);
       box-shadow: none;
       clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-      filter: drop-shadow(0 6px 12px var(--focus-soft));
       transform: rotate(-6deg);
     }
 
@@ -1672,14 +1671,23 @@
     }
 
     :root[data-theme="snow"] .theme-toggle-mark {
+      position: relative;
       width: 11px;
       height: 11px;
       border-radius: 0;
-      background: var(--focus);
+      background: transparent;
       box-shadow: none;
-      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
       filter: drop-shadow(0 0 3px var(--focus-soft));
       transform: none;
+    }
+
+    :root[data-theme="snow"] .theme-toggle-mark::before {
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+      background: var(--focus);
+      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      content: "";
     }
 
     :root[data-theme="snow"] .timer-ring-wrap::after {
@@ -1692,29 +1700,42 @@
     :root[data-theme="snow"] .round-dot {
       border: 0;
       border-radius: 0;
-      background: var(--line);
-      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      background: transparent;
+      box-shadow: none;
       transform: none;
     }
 
+    :root[data-theme="snow"] .round-dot::before {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-soft) 0 22%, transparent 70%);
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+    }
+
     :root[data-theme="snow"] .round-dot::after {
-      inset: 4px;
+      inset: 0;
       border-radius: 0;
-      background: var(--surface-raised);
+      background: radial-gradient(circle at center, var(--surface-raised) 0 4px, var(--line) 4.6px);
       clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
       opacity: 1;
     }
 
     :root[data-theme="snow"] .round-dot.is-filled {
-      background: var(--accent);
+      background: transparent;
       box-shadow: none;
-      filter: drop-shadow(0 0 6px var(--accent-soft));
       transform: scale(1.06);
+    }
+
+    :root[data-theme="snow"] .round-dot.is-filled::before {
+      opacity: 1;
     }
 
     :root[data-theme="snow"] .round-dot.is-filled::after {
       background: var(--accent);
-      transform: scale(1.2);
+      transform: none;
     }
 
     :root[data-theme="snow"] .preset-row {
@@ -1726,21 +1747,41 @@
     }
 
     :root[data-theme="snow"] .phase-pill {
+      position: relative;
+      isolation: isolate;
       border-radius: 2px 10px 2px 10px;
     }
 
     :root[data-theme="snow"] .phase-pill::before {
+      position: relative;
+      z-index: 1;
       width: 9px;
       height: 9px;
       border-radius: 0;
       box-shadow: none;
       clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
-      filter: drop-shadow(0 0 3px var(--accent-soft));
+    }
+
+    :root[data-theme="snow"] .phase-pill::after {
+      position: absolute;
+      top: 50%;
+      left: 1px;
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--accent-soft) 0 20%, transparent 70%);
+      content: "";
+      pointer-events: none;
+      transform: translateY(-50%);
+      z-index: 0;
     }
 
     :root[data-theme="snow"] .timer-card.is-running .phase-pill::before {
       box-shadow: none;
-      filter: drop-shadow(0 0 4px var(--accent-soft)) drop-shadow(0 0 14px var(--accent));
+    }
+
+    :root[data-theme="snow"] .timer-card.is-running .phase-pill::after {
+      background: radial-gradient(circle, var(--accent-soft) 0 12%, transparent 68%);
     }
 
     :root[data-theme="snow"] .stats-card::before {
