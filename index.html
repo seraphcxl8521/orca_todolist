@@ -160,6 +160,45 @@
       --label-font: "Futura", "Avenir Next", "PingFang SC", sans-serif;
     }
 
+    :root[data-theme="snow"] {
+      --bg: #F2F8F8;
+      --surface: #F9FCFC;
+      --surface-raised: #FFFFFF;
+      --surface-soft: #E4F0F0;
+      --control: #EBF5F4;
+      --text: #13282D;
+      --muted: #50666C;
+      --line: #6C8588;
+      --line-strong: #547277;
+      --focus: #006C75;
+      --focus-strong: #00545B;
+      --focus-soft: rgba(0, 108, 117, 0.11);
+      --focus-contrast: #FFFFFF;
+      --rest: #8A5A0A;
+      --rest-soft: rgba(138, 90, 10, 0.13);
+      --today-bg: #D7ECE8;
+      --danger: #A2264A;
+      --focus-ring: rgba(0, 108, 117, 0.32);
+      --ambient-a: rgba(42, 158, 151, 0.16);
+      --ambient-b: rgba(66, 102, 164, 0.10);
+      --page-texture:
+        radial-gradient(circle at 25% 25%, rgba(35, 104, 113, 0.18) 0 0.65px, transparent 0.95px),
+        repeating-linear-gradient(60deg, transparent 0 17px, rgba(63, 116, 124, 0.08) 18px, transparent 19px 36px),
+        repeating-linear-gradient(-60deg, transparent 0 17px, rgba(63, 116, 124, 0.06) 18px, transparent 19px 36px);
+      --page-texture-size: 14px 14px, 72px 72px, 72px 72px;
+      --card-glow: radial-gradient(ellipse at 68% 4%, rgba(55, 170, 157, 0.19), transparent 48%);
+      --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.82) inset, 0 24px 58px rgba(31, 77, 84, 0.10);
+      --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 8px 22px rgba(31, 77, 84, 0.07);
+      --radius-lg: 2px 24px 2px 24px;
+      --radius-md: 2px 14px 2px 14px;
+      --radius-sm: 2px 9px 2px 9px;
+      --theme-radius: 2px 13px 2px 13px;
+      --body-font: "Gill Sans", "Trebuchet MS", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --display-font: "Didot", "Bodoni 72", "Bodoni MT", "Songti SC", serif;
+      --clock-font: "Didot", "Bodoni 72", "Times New Roman", "Songti SC", serif;
+      --label-font: "Avenir Next Condensed", "Futura", "PingFang SC", sans-serif;
+    }
+
     @media (prefers-color-scheme: dark) {
       :root {
         --bg: #171310;
@@ -272,6 +311,37 @@
           repeating-radial-gradient(ellipse 64% 28% at 52% 92%, transparent 0 14px, rgba(255, 220, 178, 0.095) 15px, transparent 16px 30px),
           repeating-radial-gradient(ellipse 46% 22% at 18% 20%, transparent 0 18px, rgba(255, 155, 102, 0.065) 19px, transparent 20px 36px);
         --card-glow: radial-gradient(circle at 78% 6%, rgba(255, 155, 102, 0.16), transparent 34%);
+        --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 24px 64px rgba(0, 0, 0, 0.24);
+        --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 22px rgba(0, 0, 0, 0.15);
+      }
+
+      :root[data-theme="snow"] {
+        --bg: #061619;
+        --surface: #0B2225;
+        --surface-raised: #102B2F;
+        --surface-soft: #17383A;
+        --control: #123033;
+        --text: #EDF9F7;
+        --muted: #A6BEBC;
+        --line: #5B7B7B;
+        --line-strong: #789A98;
+        --focus: #6EE4D5;
+        --focus-strong: #A1F2E8;
+        --focus-soft: rgba(110, 228, 213, 0.14);
+        --focus-contrast: #031718;
+        --rest: #F2C66C;
+        --rest-soft: rgba(242, 198, 108, 0.13);
+        --today-bg: #1C4944;
+        --danger: #FF8EAA;
+        --focus-ring: rgba(110, 228, 213, 0.40);
+        --ambient-a: rgba(59, 205, 190, 0.14);
+        --ambient-b: rgba(76, 126, 198, 0.12);
+        --page-texture:
+          radial-gradient(circle at 25% 25%, rgba(180, 246, 238, 0.16) 0 0.6px, transparent 0.9px),
+          repeating-linear-gradient(60deg, transparent 0 17px, rgba(145, 225, 218, 0.055) 18px, transparent 19px 36px),
+          repeating-linear-gradient(-60deg, transparent 0 17px, rgba(145, 225, 218, 0.045) 18px, transparent 19px 36px);
+        --page-texture-size: 14px 14px, 72px 72px, 72px 72px;
+        --card-glow: radial-gradient(ellipse at 68% 4%, rgba(76, 211, 194, 0.16), transparent 48%);
         --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.045) inset, 0 24px 64px rgba(0, 0, 0, 0.24);
         --control-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 22px rgba(0, 0, 0, 0.15);
       }
@@ -1577,6 +1647,125 @@
       border-radius: var(--radius-sm);
     }
 
+    :root[data-theme="snow"] .brand-mark {
+      width: 28px;
+      height: 24px;
+      border: 1px solid var(--focus-strong);
+      border-radius: 0;
+      background:
+        linear-gradient(135deg, var(--focus-soft), transparent 62%),
+        var(--surface-raised);
+      box-shadow: none;
+      clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+      filter: drop-shadow(0 6px 12px var(--focus-soft));
+      transform: rotate(-6deg);
+    }
+
+    :root[data-theme="snow"] .brand-mark::after {
+      inset: 5px;
+      width: auto;
+      height: auto;
+      border-radius: 0;
+      background: var(--focus);
+      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      opacity: 1;
+    }
+
+    :root[data-theme="snow"] .theme-toggle-mark {
+      width: 11px;
+      height: 11px;
+      border-radius: 0;
+      background: var(--focus);
+      box-shadow: 0 0 0 3px var(--focus-soft);
+      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      transform: none;
+    }
+
+    :root[data-theme="snow"] .timer-ring-wrap::after {
+      background:
+        repeating-conic-gradient(from -4deg, var(--line-strong) 0deg 0.55deg, transparent 0.55deg 9deg),
+        repeating-conic-gradient(from -4deg, var(--line-strong) 0deg 0.4deg, transparent 0.4deg 18deg);
+      opacity: 0.25;
+    }
+
+    :root[data-theme="snow"] .round-dot {
+      border: 0;
+      border-radius: 0;
+      background: var(--line);
+      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      transform: none;
+    }
+
+    :root[data-theme="snow"] .round-dot::after {
+      inset: 4px;
+      border-radius: 0;
+      background: var(--surface-raised);
+      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+      opacity: 1;
+    }
+
+    :root[data-theme="snow"] .round-dot.is-filled {
+      background: var(--accent);
+      box-shadow: none;
+      filter: drop-shadow(0 0 6px var(--accent-soft));
+      transform: scale(1.06);
+    }
+
+    :root[data-theme="snow"] .round-dot.is-filled::after {
+      background: var(--accent);
+      transform: scale(1.2);
+    }
+
+    :root[data-theme="snow"] .preset-row {
+      border-radius: 2px 14px 2px 14px;
+    }
+
+    :root[data-theme="snow"] .preset-button {
+      border-radius: 2px 9px 2px 9px;
+    }
+
+    :root[data-theme="snow"] .phase-pill {
+      border-radius: 2px 10px 2px 10px;
+    }
+
+    :root[data-theme="snow"] .phase-pill::before {
+      width: 9px;
+      height: 9px;
+      border-radius: 0;
+      clip-path: polygon(50% 0, 57% 38%, 88% 12%, 62% 43%, 100% 50%, 62% 57%, 88% 88%, 57% 62%, 50% 100%, 43% 62%, 12% 88%, 38% 57%, 0 50%, 38% 43%, 12% 12%, 43% 38%);
+    }
+
+    :root[data-theme="snow"] .stats-card::before {
+      width: 7px;
+      border-radius: 0;
+      background: linear-gradient(180deg, var(--focus-strong), var(--focus));
+      clip-path: polygon(50% 0, 100% 35%, 75% 100%, 25% 100%, 0 35%);
+    }
+
+    :root[data-theme="snow"] .brand h1,
+    :root[data-theme="snow"] .section-heading h2,
+    :root[data-theme="snow"] .month-title,
+    :root[data-theme="snow"] .detail-heading h3 {
+      font-weight: 500;
+      letter-spacing: 0.025em;
+    }
+
+    :root[data-theme="snow"] .timer-time,
+    :root[data-theme="snow"] .immersive-time {
+      font-weight: 500;
+      letter-spacing: -0.025em;
+    }
+
+    :root[data-theme="snow"] .section-kicker,
+    :root[data-theme="snow"] .timer-round,
+    :root[data-theme="snow"] .immersive-kicker {
+      letter-spacing: 0.22em;
+    }
+
+    :root[data-theme="snow"] .immersive-exit {
+      border-radius: var(--theme-radius);
+    }
+
     .timer-card.is-running .phase-pill::before {
       box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent);
     }
@@ -2750,8 +2939,8 @@
       }
 
       function useTheme() {
-        const themeNames = ["fire", "ice", "forest", "desert"];
-        const themeLabels = { fire: "火焰", ice: "冰山", forest: "森林", desert: "沙漠" };
+        const themeNames = ["fire", "ice", "forest", "desert", "snow"];
+        const themeLabels = { fire: "火焰", ice: "冰山", forest: "森林", desert: "沙漠", snow: "雪原" };
         const theme = Vue.ref("fire");
 
         try {
