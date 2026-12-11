@@ -985,12 +985,13 @@
 
     .add-form {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
       min-width: 0;
       min-height: 50px;
       margin-bottom: 10px;
-      padding: 0 12px;
+      padding: 6px 12px;
       border: 1px solid var(--line);
       border-radius: var(--radius-md);
       background: var(--surface-raised);
@@ -1021,7 +1022,8 @@
     }
 
     .add-input {
-      width: 100%;
+      flex: 1 1 0;
+      width: auto;
       min-width: 0;
       border: 0;
       outline: 0;
@@ -1034,6 +1036,65 @@
     .add-input::placeholder {
       color: var(--muted);
       opacity: 1;
+    }
+
+    .add-date-controls {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+
+    .date-quick-button {
+      min-height: 30px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 7px;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--label-font);
+      font-size: 11px;
+      font-weight: 650;
+      white-space: nowrap;
+      transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+    }
+
+    .date-quick-button:hover {
+      border-color: var(--line);
+      background: var(--surface-soft);
+      color: var(--focus);
+    }
+
+    .date-quick-button.is-selected {
+      border-color: var(--focus);
+      background: var(--focus-soft);
+      color: var(--focus);
+    }
+
+    .add-date-input,
+    .task-date-input {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--control);
+      color: var(--text);
+      color-scheme: light dark;
+      font-family: var(--label-font);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .add-date-input {
+      width: 128px;
+      min-height: 30px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+
+    .task-date-input {
+      width: 118px;
+      min-height: 32px;
+      padding: 4px 6px;
+      font-size: 11px;
     }
 
     .task-feedback {
@@ -1053,7 +1114,7 @@
     .task-row {
       position: relative;
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-columns: auto minmax(0, 1fr) auto auto auto;
       align-items: center;
       gap: 9px;
       min-width: 0;
@@ -1181,6 +1242,34 @@
       color: var(--muted);
       font-size: 13px;
       text-align: center;
+    }
+
+    .upcoming-card {
+      padding: 22px;
+    }
+
+    .upcoming-card .section-heading {
+      margin-bottom: 10px;
+    }
+
+    .upcoming-day + .upcoming-day {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+    }
+
+    .upcoming-day-heading {
+      margin-bottom: 5px;
+    }
+
+    .upcoming-card .upcoming-empty {
+      margin: 0;
+      padding: 8px 4px 10px;
+      text-align: left;
+    }
+
+    .upcoming-task-title {
+      cursor: default;
     }
 
     .calendar-card {
@@ -1945,7 +2034,7 @@
       }
     }
 
-    :where(button, input):focus-visible {
+    :where(button, input, .upcoming-task-title):focus-visible {
       outline: 2px solid var(--focus);
       outline-offset: 2px;
       box-shadow: 0 0 0 4px var(--focus-soft);
@@ -2034,6 +2123,7 @@
 
       .timer-card,
       .tasks-card,
+      .upcoming-card,
       .stats-card,
       .calendar-card {
         padding: 14px;
@@ -2074,7 +2164,19 @@
 
       .add-form {
         min-height: 44px;
-        padding-inline: 8px;
+        padding: 6px 8px;
+      }
+
+      .add-date-controls {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        margin-left: 0;
+      }
+
+      .add-date-input {
+        flex: 1 1 112px;
+        min-width: 0;
       }
 
       .add-symbol {
@@ -2088,13 +2190,44 @@
       }
 
       .task-row {
-        gap: 6px;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 4px 6px;
         min-height: 52px;
         padding: 4px 0 4px 8px;
       }
 
       .task-checkbox-hit {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+
+      .task-title-button,
+      .rename-input {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .task-pomos {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+      }
+
+      .task-date-input {
+        grid-column: 2;
+        grid-row: 2;
+        justify-self: start;
+        width: 126px;
+      }
+
+      .delete-task {
+        grid-column: 3;
+        grid-row: 2;
+      }
+
+      .task-checkbox-hit {
         display: inline-flex;
+        align-self: center;
         width: 44px;
         height: 44px;
         align-items: center;
@@ -2652,10 +2785,30 @@
                 type="text"
                 autocomplete="off"
                 placeholder="添加任务，回车确认"
-                :aria-invalid="taskFeedback ? 'true' : undefined"
+                :aria-invalid="taskFeedbackKind === 'error' && taskFeedback ? 'true' : undefined"
                 :aria-describedby="taskFeedback ? 'task-feedback' : undefined"
                 @keydown.enter.prevent="addTask"
               >
+              <div class="add-date-controls" role="group" aria-label="选择任务日期">
+                <button
+                  v-for="option in addDateQuickOptions"
+                  :key="option.offset"
+                  class="date-quick-button"
+                  :class="{ 'is-selected': isAddDateQuickSelected(option.offset) }"
+                  type="button"
+                  :aria-pressed="isAddDateQuickSelected(option.offset)"
+                  @click="selectAddDateQuick(option.offset)"
+                >{{ option.label }}</button>
+                <label class="visually-hidden" for="new-task-date">选择任务日期</label>
+                <input
+                  id="new-task-date"
+                  class="add-date-input"
+                  type="date"
+                  :value="addDateKey"
+                  title="选择任务日期"
+                  @change="selectAddDate($event.target.value, $event.target)"
+                >
+              </div>
             </form>
             <p v-if="taskFeedback" id="task-feedback" class="task-feedback" role="status">{{ taskFeedback }}</p>
 
@@ -2676,17 +2829,17 @@
                   >
                 </label>
 
-                <template v-if="editingTaskId === task.id">
-                  <label class="visually-hidden" :for="`rename-${task.id}`">修改任务标题</label>
+                <template v-if="editingTaskId === task.id && editingContext === 'today'">
+                  <label class="visually-hidden" :for="`rename-today-${task.id}`">修改任务标题</label>
                   <input
-                    :id="`rename-${task.id}`"
+                    :id="`rename-today-${task.id}`"
                     v-model="editingTitle"
                     class="rename-input"
                     type="text"
                     autocomplete="off"
                     @keydown.enter.prevent="commitRename(task)"
                     @keydown.esc.prevent="cancelRename"
-                    @blur="commitRename(task)"
+                    @blur="commitRename(task, { restoreFocus: false })"
                   >
                 </template>
                 <button
@@ -2696,13 +2849,24 @@
                   type="button"
                   :aria-pressed="selectedTaskId === task.id"
                   :data-task-id="task.id"
+                  data-editing-context="today"
                   :title="task.done ? task.title : '点击开始专注；双击或按 F2 改名'"
-                  @click="selectTask(task, )"
-                  @dblclick="startRename(task)"
-                  @keydown.f2.prevent="startRename(task)"
+                  @click="selectTask(task)"
+                  @dblclick="startRename(task, 'today')"
+                  @keydown.f2.prevent="startRename(task, 'today')"
                 >{{ task.title }}</button>
 
                 <span class="task-pomos" :aria-label="`已完成 ${task.pomos} 个番茄`">🍅 {{ task.pomos }}</span>
+                <label class="visually-hidden" :for="`task-date-today-${task.id}`">修改任务日期</label>
+                <input
+                  :id="`task-date-today-${task.id}`"
+                  class="task-date-input"
+                  type="date"
+                  :value="todayKey"
+                  :title="`修改 ${task.title} 的日期`"
+                  :aria-label="`修改 ${task.title} 的日期`"
+                  @change="moveTask(task.id, $event.target.value, $event.target)"
+                >
                 <button
                   class="delete-task"
                   type="button"
@@ -2713,6 +2877,83 @@
               </li>
             </ul>
             <p v-else class="empty-state">今天还没有任务</p>
+          </section>
+
+          <section class="card upcoming-card" aria-labelledby="upcoming-heading">
+            <div class="section-heading">
+              <h2 id="upcoming-heading">近 7 天</h2>
+            </div>
+
+            <div v-for="day in upcomingDays" :key="day.key" class="upcoming-day">
+              <div class="detail-heading upcoming-day-heading">
+                <h3>{{ upcomingDayTitle(day) }}</h3>
+                <span class="pomo-total">🍅 {{ day.pomos }}</span>
+              </div>
+
+              <ul v-if="day.tasks.length" class="task-list upcoming-task-list">
+                <li
+                  v-for="task in day.tasks"
+                  :key="task.id"
+                  class="task-row upcoming-task-row"
+                  :class="{ 'is-done': task.done }"
+                >
+                  <label class="task-checkbox-hit">
+                    <input
+                      class="task-checkbox"
+                      type="checkbox"
+                      :checked="task.done"
+                      :aria-label="task.done ? `标记 ${task.title} 为未完成` : `完成 ${task.title}`"
+                      @change="toggleTask(task)"
+                    >
+                  </label>
+
+                  <template v-if="editingTaskId === task.id && editingContext === 'upcoming'">
+                    <label class="visually-hidden" :for="`rename-upcoming-${task.id}`">修改任务标题</label>
+                    <input
+                      :id="`rename-upcoming-${task.id}`"
+                      v-model="editingTitle"
+                      class="rename-input"
+                      type="text"
+                      autocomplete="off"
+                      @keydown.enter.prevent="commitRename(task)"
+                      @keydown.esc.prevent="cancelRename"
+                      @blur="commitRename(task, { restoreFocus: false })"
+                    >
+                  </template>
+                  <span
+                    v-else
+                    class="task-title-button upcoming-task-title"
+                    :class="{ 'is-done': task.done }"
+                    tabindex="0"
+                    :data-task-id="task.id"
+                    data-editing-context="upcoming"
+                    :title="task.done ? task.title : '双击或按 F2 改名'"
+                    @dblclick="startRename(task, 'upcoming')"
+                    @keydown.f2.prevent="startRename(task, 'upcoming')"
+                  >{{ task.title }}</span>
+
+                  <span class="task-pomos" :aria-label="`已完成 ${task.pomos} 个番茄`">🍅 {{ task.pomos }}</span>
+                  <label class="visually-hidden" :for="`task-date-upcoming-${task.id}`">修改任务日期</label>
+                  <input
+                    :id="`task-date-upcoming-${task.id}`"
+                    class="task-date-input"
+                    type="date"
+                    :value="day.key"
+                    :title="`修改 ${task.title} 的日期`"
+                    :aria-label="`修改 ${task.title} 的日期`"
+                    @change="moveTask(task.id, $event.target.value, $event.target)"
+                  >
+                  <button
+                    class="delete-task"
+                    type="button"
+                    :aria-label="`删除任务：${task.title}`"
+                    title="删除任务"
+                    @click="deleteTask(task.id)"
+                  >×</button>
+                </li>
+              </ul>
+              <p v-else class="detail-empty upcoming-empty">暂无任务</p>
+            </div>
           </section>
         </div>
 
@@ -2881,6 +3122,24 @@
         return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日 ${weekdayText(dateKey)}`;
       }
 
+      function shortDateText(dateKey) {
+        const date = parseDateKey(dateKey);
+        if (!date) {
+          return "";
+        }
+
+        return `${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+      }
+
+      function addDays(dateKey, offset) {
+        const date = parseDateKey(dateKey);
+        if (!date) {
+          return dateKey;
+        }
+
+        return localDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset));
+      }
+
       function sanitizeTask(rawTask) {
         if (!isPlainObject(rawTask)) {
           return null;
@@ -3029,25 +3288,67 @@
       function useTasks(data, currentDate) {
         const newTaskTitle = Vue.ref("");
         const taskFeedback = Vue.ref("");
+        const taskFeedbackKind = Vue.ref("error");
         const selectedTaskId = Vue.ref(null);
         const editingTaskId = Vue.ref(null);
+        const editingContext = Vue.ref(null);
         const editingTitle = Vue.ref("");
+        const addDateFollowsToday = Vue.ref(true);
+        const fixedAddDateKey = Vue.ref(currentDate.value);
         let renameTaskId = null;
+        let renameTaskContext = null;
         let taskFeedbackTimerId = null;
 
+        const addDateKey = Vue.computed(() => {
+          return addDateFollowsToday.value ? currentDate.value : fixedAddDateKey.value;
+        });
         const currentDay = Vue.computed(() => data.value.days[currentDate.value] || null);
         const currentTasks = Vue.computed(() => currentDay.value ? currentDay.value.tasks : []);
         const todayPomos = Vue.computed(() => currentDay.value ? currentDay.value.pomos : 0);
         const currentTask = Vue.computed(() => {
           return currentTasks.value.find((task) => task.id === selectedTaskId.value && !task.done) || null;
         });
-
-        function ensureCurrentDay() {
-          const key = currentDate.value;
-          if (!data.value.days[key]) {
-            data.value.days[key] = { pomos: 0, tasks: [] };
+        const upcomingDays = Vue.computed(() => {
+          const startDate = parseDateKey(currentDate.value) || new Date();
+          const days = [];
+          for (let offset = 0; offset < 7; offset += 1) {
+            const date = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + offset);
+            const key = localDateKey(date);
+            const day = data.value.days[key];
+            days.push({
+              key,
+              tasks: day ? day.tasks : [],
+              pomos: day ? day.pomos : 0,
+              isToday: offset === 0
+            });
           }
-          return data.value.days[key];
+          return days;
+        });
+
+        const addDateQuickOptions = [
+          { label: "今天", offset: 0 },
+          { label: "明天", offset: 1 },
+          { label: "后天", offset: 2 }
+        ];
+
+        function ensureDay(dateKey) {
+          if (!parseDateKey(dateKey)) {
+            return null;
+          }
+          if (!data.value.days[dateKey]) {
+            data.value.days[dateKey] = { pomos: 0, tasks: [] };
+          }
+          return data.value.days[dateKey];
+        }
+
+        function findTaskLocation(taskId) {
+          for (const [dateKey, day] of Object.entries(data.value.days)) {
+            const index = day.tasks.findIndex((task) => task.id === taskId);
+            if (index !== -1) {
+              return { dateKey, day, index, task: day.tasks[index] };
+            }
+          }
+          return null;
         }
 
         function clearTaskFeedback() {
@@ -3056,29 +3357,80 @@
             taskFeedbackTimerId = null;
           }
           taskFeedback.value = "";
+          taskFeedbackKind.value = "error";
         }
 
-        function showTaskFeedback() {
-          taskFeedback.value = "先写点内容再添加";
+        function showTaskFeedback(message, kind = "error") {
+          taskFeedback.value = message;
+          taskFeedbackKind.value = kind;
           if (taskFeedbackTimerId !== null) {
             window.clearTimeout(taskFeedbackTimerId);
           }
           taskFeedbackTimerId = window.setTimeout(() => {
             taskFeedback.value = "";
+            taskFeedbackKind.value = "error";
             taskFeedbackTimerId = null;
           }, 2000);
+        }
+
+        function selectAddDateQuick(offset) {
+          if (offset === 0) {
+            addDateFollowsToday.value = true;
+            return;
+          }
+
+          const nextDateKey = addDays(currentDate.value, offset);
+          if (!parseDateKey(nextDateKey)) {
+            return;
+          }
+          addDateFollowsToday.value = false;
+          fixedAddDateKey.value = nextDateKey;
+        }
+
+        function selectAddDate(dateKey, input) {
+          if (parseDateKey(dateKey)) {
+            addDateFollowsToday.value = false;
+            fixedAddDateKey.value = dateKey;
+            return;
+          }
+
+          if (input) {
+            input.value = addDateKey.value;
+          }
+        }
+
+        function isAddDateQuickSelected(offset) {
+          if (offset === 0) {
+            return addDateFollowsToday.value;
+          }
+          return !addDateFollowsToday.value && fixedAddDateKey.value === addDays(currentDate.value, offset);
+        }
+
+        function upcomingDayTitle(day) {
+          const date = parseDateKey(day.key);
+          if (!date) {
+            return day.key;
+          }
+          const suffix = day.isToday ? " · 今天" : "";
+          return `${date.getMonth() + 1} 月 ${date.getDate()} 日 ${weekdayText(day.key)}${suffix}`;
         }
 
         function addTask() {
           const title = newTaskTitle.value.trim();
           if (!title) {
-            showTaskFeedback();
+            showTaskFeedback("先写点内容再添加");
             return;
           }
 
           clearTaskFeedback();
 
-          ensureCurrentDay().tasks.push({
+          const targetDateKey = addDateKey.value;
+          const targetDay = ensureDay(targetDateKey);
+          if (!targetDay) {
+            return;
+          }
+
+          targetDay.tasks.push({
             id: `t_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
             title,
             done: false,
@@ -3086,6 +3438,10 @@
             createdAt: Date.now()
           });
           newTaskTitle.value = "";
+
+          if (targetDateKey !== currentDate.value) {
+            showTaskFeedback(`已添加到 ${shortDateText(targetDateKey)}`, "info");
+          }
         }
 
         function toggleTask(task) {
@@ -3096,8 +3452,12 @@
         }
 
         function deleteTask(taskId) {
-          const day = ensureCurrentDay();
-          day.tasks = day.tasks.filter((task) => task.id !== taskId);
+          const location = findTaskLocation(taskId);
+          if (!location) {
+            return;
+          }
+
+          location.day.tasks.splice(location.index, 1);
           if (selectedTaskId.value === taskId) {
             selectedTaskId.value = null;
           }
@@ -3113,12 +3473,14 @@
           selectedTaskId.value = task.id;
         }
 
-        function startRename(task) {
+        function startRename(task, context) {
           renameTaskId = task.id;
+          renameTaskContext = context;
           editingTaskId.value = task.id;
+          editingContext.value = context;
           editingTitle.value = task.title;
           Vue.nextTick(() => {
-            const input = document.getElementById(`rename-${task.id}`);
+            const input = document.getElementById(`rename-${context}-${task.id}`);
             if (input) {
               input.focus();
               input.select();
@@ -3129,14 +3491,14 @@
         function focusRenameTrigger() {
           Vue.nextTick(() => {
             const button = Array.from(document.querySelectorAll(".task-title-button"))
-              .find((item) => item.dataset.taskId === renameTaskId);
+              .find((item) => item.dataset.taskId === renameTaskId && item.dataset.editingContext === renameTaskContext);
             if (button) {
               button.focus();
             }
           });
         }
 
-        function commitRename(task) {
+        function commitRename(task, options = {}) {
           if (editingTaskId.value !== task.id) {
             return;
           }
@@ -3146,14 +3508,54 @@
             task.title = nextTitle;
           }
           editingTaskId.value = null;
+          editingContext.value = null;
           editingTitle.value = "";
-          focusRenameTrigger();
+          if (options.restoreFocus !== false) {
+            focusRenameTrigger();
+          }
         }
 
         function cancelRename() {
           editingTaskId.value = null;
+          editingContext.value = null;
           editingTitle.value = "";
           focusRenameTrigger();
+        }
+
+        function moveTask(taskId, nextDateKey, input) {
+          const location = findTaskLocation(taskId);
+          if (!location) {
+            return;
+          }
+
+          if (!parseDateKey(nextDateKey)) {
+            if (input) {
+              input.value = location.dateKey;
+            }
+            return;
+          }
+
+          if (editingTaskId.value === taskId) {
+            commitRename(location.task, { restoreFocus: false });
+          }
+
+          if (nextDateKey === location.dateKey) {
+            if (input) {
+              input.value = location.dateKey;
+            }
+            return;
+          }
+
+          const targetDay = ensureDay(nextDateKey);
+          if (!targetDay) {
+            return;
+          }
+
+          const [task] = location.day.tasks.splice(location.index, 1);
+          targetDay.tasks.push(task);
+          if (selectedTaskId.value === taskId) {
+            selectedTaskId.value = null;
+          }
         }
 
         function incrementTaskPomo(taskId) {
@@ -3168,6 +3570,7 @@
         Vue.watch(currentDate, () => {
           selectedTaskId.value = null;
           editingTaskId.value = null;
+          editingContext.value = null;
           editingTitle.value = "";
         });
 
@@ -3189,12 +3592,17 @@
         return {
           newTaskTitle,
           taskFeedback,
+          taskFeedbackKind,
           selectedTaskId,
           currentTasks,
           currentTask,
           todayPomos,
           editingTaskId,
+          editingContext,
           editingTitle,
+          addDateKey,
+          addDateQuickOptions,
+          upcomingDays,
           addTask,
           toggleTask,
           deleteTask,
@@ -3202,6 +3610,11 @@
           startRename,
           commitRename,
           cancelRename,
+          moveTask,
+          selectAddDateQuick,
+          selectAddDate,
+          isAddDateQuickSelected,
+          upcomingDayTitle,
           incrementTaskPomo
         };
       }
@@ -3539,7 +3952,7 @@
           const target = event.target;
           if (
             target instanceof Element &&
-            target.closest("input, textarea, select, button, [contenteditable]:not([contenteditable='false']), [role='textbox']")
+            target.closest("input, textarea, select, button, .upcoming-task-title, [contenteditable]:not([contenteditable='false']), [role='textbox']")
           ) {
             return;
           }
@@ -3692,13 +4105,30 @@
               }
             }
 
+            let dayTimerId = null;
+
+            function scheduleNextDayTick() {
+              const current = new Date();
+              const nextMidnight = new Date(current.getFullYear(), current.getMonth(), current.getDate() + 1);
+              const delay = Math.max(1000, nextMidnight.getTime() - current.getTime() + 50);
+              dayTimerId = window.setTimeout(() => {
+                now.value = Date.now();
+                scheduleNextDayTick();
+              }, delay);
+            }
+
             Vue.onMounted(() => {
+              scheduleNextDayTick();
               document.addEventListener("fullscreenchange", handleFullscreenChange);
               document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
               document.addEventListener("keydown", handleImmersiveKeydown, true);
             });
 
             Vue.onUnmounted(() => {
+              if (dayTimerId !== null) {
+                window.clearTimeout(dayTimerId);
+                dayTimerId = null;
+              }
               document.documentElement.classList.remove("is-immersive-active");
               document.removeEventListener("fullscreenchange", handleFullscreenChange);
               document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
@@ -3773,7 +4203,12 @@
               currentTask: tasks.currentTask,
               todayPomos: tasks.todayPomos,
               editingTaskId: tasks.editingTaskId,
+              editingContext: tasks.editingContext,
               editingTitle: tasks.editingTitle,
+              taskFeedbackKind: tasks.taskFeedbackKind,
+              addDateKey: tasks.addDateKey,
+              addDateQuickOptions: tasks.addDateQuickOptions,
+              upcomingDays: tasks.upcomingDays,
               addTask: tasks.addTask,
               toggleTask: tasks.toggleTask,
               deleteTask: tasks.deleteTask,
@@ -3781,6 +4216,11 @@
               startRename: tasks.startRename,
               commitRename: tasks.commitRename,
               cancelRename: tasks.cancelRename,
+              moveTask: tasks.moveTask,
+              selectAddDateQuick: tasks.selectAddDateQuick,
+              selectAddDate: tasks.selectAddDate,
+              isAddDateQuickSelected: tasks.isAddDateQuickSelected,
+              upcomingDayTitle: tasks.upcomingDayTitle,
               monthTitle: calendar.monthTitle,
               calendarCells: calendar.calendarCells,
               selectedDate: calendar.selectedDate,
