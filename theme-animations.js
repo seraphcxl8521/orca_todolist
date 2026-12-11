@@ -7,6 +7,7 @@
   var MAX_DT_MS = 50;
   var FRAME_INTERVAL_MS = 1000 / 30;
   var FADEOUT_MS = 280;
+  var SCENE_SCALE = 2;
 
   function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
@@ -255,7 +256,7 @@
         height: rect.height,
         centerX: parentRect.left + parentRect.width / 2 - rect.left,
         centerY: parentRect.top + parentRect.height / 2 - rect.top,
-        ringRadius: parentSize * ringRatio,
+        ringRadius: parentSize * ringRatio * SCENE_SCALE,
         view: view,
         theme: desired.theme,
         intensity: currentIntensity(),

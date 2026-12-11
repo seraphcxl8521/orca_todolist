@@ -723,17 +723,17 @@
     }
 
     .theme-animation-layer-normal {
-      top: -28px;
-      left: -28px;
-      width: calc(100% + 56px);
-      height: calc(100% + 56px);
+      top: calc(-50% - 56px);
+      left: calc(-50% - 56px);
+      width: calc(200% + 112px);
+      height: calc(200% + 112px);
     }
 
     .theme-animation-layer-immersive {
-      top: -6%;
-      left: -6%;
-      width: 112%;
-      height: 112%;
+      top: -62%;
+      left: -62%;
+      width: 224%;
+      height: 224%;
     }
 
     .timer-ring-wrap::before {
@@ -820,6 +820,15 @@
       font-size: 11px;
       font-weight: 750;
       letter-spacing: 0.11em;
+    }
+
+    .round-dots,
+    .preset-row,
+    .action-row,
+    .immersive-open,
+    .binding-line {
+      position: relative;
+      z-index: 4;
     }
 
     .round-dots {
@@ -2552,6 +2561,7 @@
 
     .immersive-footer {
       position: absolute;
+      z-index: 3;
       right: clamp(22px, 4vw, 52px);
       bottom: clamp(22px, 4vw, 48px);
       left: clamp(22px, 4vw, 52px);
