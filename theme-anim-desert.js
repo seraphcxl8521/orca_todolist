@@ -47,6 +47,7 @@
       centerX: Number(source && source.centerX) || width / 2,
       centerY: Number(source && source.centerY) || height / 2,
       ringRadius: Number(source && source.ringRadius) || Math.min(width, height) * 0.38,
+      positionRadius: Number(source && source.positionRadius) || Number(source && source.ringRadius) || Math.min(width, height) * 0.38,
       view: source && source.view === "immersive" ? "immersive" : "normal"
     };
   }
@@ -100,9 +101,9 @@
     function buildLayout(env) {
       var random = seededRandom(env.view === "immersive" ? 98741 : 98699);
       var narrow = Math.min(env.width, env.height) < 280;
-      var heatCount = env.view === "immersive" ? 4 : 3;
-      var sandTarget = env.view === "immersive" ? 40 : narrow ? 22 : 26;
-      var grainTarget = env.view === "immersive" ? 6 : 6;
+      var heatCount = env.view === "immersive" ? 6 : 4;
+      var sandTarget = env.view === "immersive" ? 56 : narrow ? 30 : 36;
+      var grainTarget = env.view === "immersive" ? 12 : 9;
       var i;
 
       heatLines = [];
@@ -147,7 +148,7 @@
 
     function ensureLayout(source) {
       var env = readEnv(source);
-      var key = [env.width, env.height, env.centerX, env.centerY, env.ringRadius, env.view].join("|");
+      var key = [env.width, env.height, env.centerX, env.centerY, env.ringRadius, env.positionRadius, env.view].join("|");
       if (key !== layoutKey) {
         layoutKey = key;
         buildLayout(env);
@@ -162,11 +163,11 @@
     }
 
     function duneRadius(env, lane) {
-      return env.ringRadius * (1.055 + lane * 0.066);
+      return env.positionRadius * (1.055 + lane * 0.066);
     }
 
     function duneHalfWidth(env) {
-      return env.ringRadius * 0.62;
+      return env.positionRadius * 0.62;
     }
 
     function duneY(env, x, lane, scale) {
@@ -199,7 +200,7 @@
           var t = j / steps;
           var angle = startAngle + (endAngle - startAngle) * t;
           var wavePhase = angle * line.waves + line.phase + sceneTime * line.speed;
-          var radial = env.ringRadius * line.radiusFactor + Math.sin(wavePhase) * line.amplitude * scale;
+          var radial = env.positionRadius * line.radiusFactor + Math.sin(wavePhase) * line.amplitude * scale;
           var x = env.centerX + Math.cos(angle) * radial;
           var y = env.centerY + Math.sin(angle) * radial;
           if (j === 0) {

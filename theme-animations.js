@@ -257,6 +257,7 @@
         centerX: parentRect.left + parentRect.width / 2 - rect.left,
         centerY: parentRect.top + parentRect.height / 2 - rect.top,
         ringRadius: parentSize * ringRatio * SCENE_SCALE,
+        positionRadius: parentSize * ringRatio,
         view: view,
         theme: desired.theme,
         intensity: currentIntensity(),

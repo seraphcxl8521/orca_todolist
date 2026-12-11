@@ -49,6 +49,7 @@
       centerX: Number(source && source.centerX) || width / 2,
       centerY: Number(source && source.centerY) || height / 2,
       ringRadius: Number(source && source.ringRadius) || Math.min(width, height) * 0.38,
+      positionRadius: Number(source && source.positionRadius) || Number(source && source.ringRadius) || Math.min(width, height) * 0.38,
       view: source && source.view === "immersive" ? "immersive" : "normal"
     };
   }
@@ -108,11 +109,11 @@
     function buildBranches(env) {
       var random = seededRandom(env.view === "immersive" ? 44117 : 44029);
       var narrow = Math.min(env.width, env.height) < 280;
-      var count = env.view === "immersive" ? 7 : narrow ? 5 : 6;
+      var count = env.view === "immersive" ? 10 : narrow ? 7 : 8;
       var angleSets = {
-        normal: [-152, -104, -56, -10, 32, 154],
-        narrow: [-146, -94, -40, 14, 150],
-        immersive: [-158, -120, -82, -44, -6, 34, 150]
+        normal: [-162, -126, -90, -54, -18, 18, 54, 150],
+        narrow: [-152, -114, -76, -38, 0, 42, 152],
+        immersive: [-168, -136, -104, -72, -40, -8, 24, 56, 150, 178]
       };
       var angles = env.view === "immersive" ? angleSets.immersive : narrow ? angleSets.narrow : angleSets.normal;
       var minX = Infinity;
@@ -123,7 +124,7 @@
       for (i = 0; i < count; i += 1) {
         var angle = angles[i] * Math.PI / 180;
         var radiusFactor = 1.04 + random() * 0.1;
-        var radius = env.ringRadius * radiusFactor;
+        var radius = env.positionRadius * radiusFactor;
         var anchorX = env.centerX + Math.cos(angle) * radius;
         var anchorY = env.centerY + Math.sin(angle) * radius;
         minX = Math.min(minX, anchorX);
@@ -134,7 +135,7 @@
           lengthFactor: 0.27 + random() * 0.1,
           curveFactor: 0.035 + random() * 0.035,
           outwardFactor: 0.015 + random() * 0.025,
-          leafCount: env.view === "immersive" && i % 2 === 0 ? 5 : 4,
+          leafCount: 5,
           phase: random() * TAU,
           frequency: 4.7 + random() * 1.4,
           branchDegrees: 2.1 + random() * 1.8,
@@ -154,7 +155,7 @@
 
     function ensureLayout(source) {
       var env = readEnv(source);
-      var key = [env.width, env.height, env.centerX, env.centerY, env.ringRadius, env.view].join("|");
+      var key = [env.width, env.height, env.centerX, env.centerY, env.ringRadius, env.positionRadius, env.view].join("|");
       if (key !== layoutKey) {
         layoutKey = key;
         buildBranches(env);
@@ -229,7 +230,7 @@
       var outward = env.ringRadius * branch.outwardFactor;
       var u = length * t;
       var v = curve * Math.sin(Math.PI * t) + outward * t;
-      var radius = env.ringRadius * branch.radiusFactor;
+      var radius = env.positionRadius * branch.radiusFactor;
       var ax = env.centerX + Math.cos(branch.angle) * radius;
       var ay = env.centerY + Math.sin(branch.angle) * radius;
       out.x = ax + basis.ux * u + basis.vx * v;
@@ -310,7 +311,7 @@
         var windDirection = gust ? gust.direction : 1;
         var branchSway = sample.energy * windScale * branch.branchDegrees * Math.PI / 180 * (0.75 * Math.sin(sample.local * branch.frequency + branch.phase) + 0.25 * windDirection);
         var leafSway = sample.energy * windScale * branch.leafDegrees * Math.PI / 180 * (0.78 * Math.sin(sample.local * branch.frequency * 1.35 + branch.phase + 0.8) + 0.22 * windDirection);
-        if (staticMode && i >= 4) {
+        if (staticMode && i >= 6) {
           break;
         }
         drawBranch(ctx, env, palette, branch, branchSway, leafSway, alphaScale * (staticMode ? 0.72 : 1));

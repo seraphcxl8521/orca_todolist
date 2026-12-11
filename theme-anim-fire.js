@@ -31,6 +31,7 @@
       centerX: isFinite(base.centerX) ? base.centerX : width / 2,
       centerY: isFinite(base.centerY) ? base.centerY : height / 2,
       ringRadius: Math.max(1, Number(base.ringRadius) || Math.min(width, height) * 0.36),
+      positionRadius: Math.max(1, Number(base.positionRadius) || Number(base.ringRadius) || Math.min(width, height) * 0.36),
       view: base.view || (fallback && fallback.view) || "normal",
       scale: clamp(Math.min(width, height) / 320, 0.62, 1.35)
     };
@@ -93,8 +94,8 @@
       var geom = geometryFrom(env);
       var immersive = geom.view === "immersive";
       var angles = immersive
-        ? [-14, 14, 42, 68, 90, 112, 138, 166, 194]
-        : [-10, 24, 52, 78, 102, 128, 156, 190];
+        ? [-24, -2, 20, 42, 64, 86, 108, 130, 152, 174, 196, 218]
+        : [-24, -2, 22, 46, 70, 94, 118, 142, 166, 192];
       var anchors = [];
       var embers = [];
       var i;
@@ -103,7 +104,7 @@
       for (i = 0; i < angles.length; i += 1) {
         var angle = angles[i] * Math.PI / 180;
         var lowerness = 1 - Math.abs(Math.cos(angle));
-        var radius = geom.ringRadius * (1.055 + random() * 0.065);
+        var radius = geom.positionRadius * (1.055 + random() * 0.065);
         var baseHeight = geom.ringRadius * (0.26 + lowerness * 0.12 + random() * 0.05);
         var baseWidth = geom.ringRadius * (0.115 + random() * 0.03);
         var central = angles[i] >= 42 && angles[i] <= 138;
@@ -131,7 +132,7 @@
         anchors.push(anchor);
       }
 
-      var emberCount = immersive ? 8 : 5;
+      var emberCount = immersive ? 12 : 8;
       for (i = 0; i < emberCount; i += 1) {
         embers.push({
           anchorIndex: Math.floor(random() * anchors.length),
@@ -286,7 +287,7 @@
       if (!colors) {
         return;
       }
-      var count = Math.min(5, state.anchors.length);
+      var count = Math.min(7, state.anchors.length);
 
       ctx.clearRect(0, 0, geom.width, geom.height);
       for (var i = 0; i < count; i += 1) {

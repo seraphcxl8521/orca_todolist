@@ -6,7 +6,7 @@
     return;
   }
 
-  var MAX_PARTICLES = 45;
+  var MAX_PARTICLES = 64;
   var TAU = Math.PI * 2;
   var instanceCounter = 0;
 
@@ -146,7 +146,7 @@
       height = Math.max(1, Number(source.height) || (canvas && canvas.height) || 1);
       centerX = Number(source.centerX);
       centerY = Number(source.centerY);
-      ringRadius = Number(source.ringRadius);
+      ringRadius = Number(source.positionRadius) || Number(source.ringRadius);
       if (!isFinite(centerX)) {
         centerX = width / 2;
       }
@@ -163,11 +163,11 @@
       var fit = Math.min(width, height) / 338;
       motionScale = clamp(fit, 0.68, 1.2);
       countScale = clamp(fit, 0.72, 1);
-      baseCount = Math.max(18, Math.round((view === "immersive" ? 34 : 24) * countScale));
-      gustExtraCount = Math.max(5, Math.round((view === "immersive" ? 10 : 6) * countScale));
+      baseCount = Math.max(24, Math.round((view === "immersive" ? 42 : 34) * countScale));
+      gustExtraCount = Math.max(7, Math.round((view === "immersive" ? 14 : 9) * countScale));
       if (view !== "immersive") {
-        baseCount = Math.min(baseCount, 26);
-        gustExtraCount = Math.min(gustExtraCount, 6);
+        baseCount = Math.min(baseCount, 34);
+        gustExtraCount = Math.min(gustExtraCount, 9);
       }
 
       laneOuter = Math.min(ringRadius * 1.36, Math.max(ringRadius * 0.9, width / 2 - 8));
@@ -281,7 +281,7 @@
 
     function seedStaticFlakes() {
       staticFlakes.length = 0;
-      var total = view === "immersive" ? 19 : 14;
+      var total = view === "immersive" ? 26 : 20;
       var angles = [-158, -132, -104, -76, -48, -21, 21, 48, 76, 104, 132, 158, -178, 178, -118, 118, -58, 58, -8];
       for (var i = 0; i < total; i += 1) {
         var angle = angles[i % angles.length] * Math.PI / 180;
@@ -626,12 +626,13 @@
       if (!ctx) {
         return;
       }
+      var framePositionRadius = Number(frame.positionRadius) || Number(frame.ringRadius) || ringRadius;
       var changed = !configured ||
         Math.abs((Number(frame.width) || width) - width) > 1 ||
         Math.abs((Number(frame.height) || height) - height) > 1 ||
         Math.abs((Number(frame.centerX) || centerX) - centerX) > 1 ||
         Math.abs((Number(frame.centerY) || centerY) - centerY) > 1 ||
-        Math.abs((Number(frame.ringRadius) || ringRadius) - ringRadius) > 1 ||
+        Math.abs(framePositionRadius - ringRadius) > 1 ||
         (frame.view === "immersive" ? "immersive" : "normal") !== view;
       if (changed) {
         configure(frame);

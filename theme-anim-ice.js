@@ -31,6 +31,7 @@
       centerX: isFinite(base.centerX) ? base.centerX : width / 2,
       centerY: isFinite(base.centerY) ? base.centerY : height / 2,
       ringRadius: Math.max(1, Number(base.ringRadius) || Math.min(width, height) * 0.36),
+      positionRadius: Math.max(1, Number(base.positionRadius) || Number(base.ringRadius) || Math.min(width, height) * 0.36),
       view: base.view || (fallback && fallback.view) || "normal",
       scale: clamp(Math.min(width, height) / 320, 0.62, 1.35)
     };
@@ -88,7 +89,7 @@
       var tx = -ry;
       var ty = rx;
       var length = template.lengthRatio * geom.ringRadius;
-      var baseRadius = template.radiusRatio * geom.ringRadius;
+      var baseRadius = template.radiusRatio * geom.positionRadius;
       var points = [];
       var i;
 
@@ -128,13 +129,13 @@
     function build(env) {
       var geom = geometryFrom(env);
       var immersive = geom.view === "immersive";
-      var count = immersive ? 14 : 12;
+      var count = immersive ? 20 : 18;
       var templates = [];
       var angle = random() * 360;
       var i;
       var j;
 
-      state.maxActive = immersive ? 4 : 3;
+      state.maxActive = immersive ? 7 : 5;
 
       for (i = 0; i < count; i += 1) {
         angle = (angle + 64 + random() * 72) % 360;
@@ -330,7 +331,7 @@
       state.spawnTimer -= dt;
       if (state.spawnTimer <= 0) {
         if (activeCount() < state.maxActive && activateTemplate()) {
-          state.spawnTimer = (0.5 + random() * 0.7) * (1 + (1 - intensity) * 1.15);
+          state.spawnTimer = (0.3 + random() * 0.45) * (1 + (1 - intensity) * 1.15);
         } else {
           state.spawnTimer = 0.25;
         }
