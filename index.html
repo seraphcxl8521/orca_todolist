@@ -2147,12 +2147,16 @@
       }
 
       .header-actions {
-        flex-direction: column;
-        align-items: flex-end;
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: end;
+        align-items: end;
         gap: 6px;
       }
 
       .date-stamp {
+        grid-column: 1 / -1;
+        justify-self: end;
         font-size: 10px;
       }
 
