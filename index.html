@@ -1024,7 +1024,7 @@
     .add-input {
       flex: 1 1 0;
       width: auto;
-      min-width: 0;
+      min-width: 10em;
       border: 0;
       outline: 0;
       padding: 12px 0;
@@ -2056,6 +2056,12 @@
       }
     }
 
+    @media (max-width: 720px), (hover: none), (pointer: coarse) {
+      .task-date-input {
+        min-height: 44px;
+      }
+    }
+
     @media (max-width: 720px) {
       .app-shell {
         width: calc(100% - 28px);
@@ -2925,6 +2931,8 @@
                     class="task-title-button upcoming-task-title"
                     :class="{ 'is-done': task.done }"
                     tabindex="0"
+                    role="button"
+                    aria-keyshortcuts="F2"
                     :data-task-id="task.id"
                     data-editing-context="upcoming"
                     :title="task.done ? task.title : '双击或按 F2 改名'"
