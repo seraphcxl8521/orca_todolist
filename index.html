@@ -706,6 +706,36 @@
       isolation: isolate;
     }
 
+    .theme-animation-layer {
+      position: absolute;
+      z-index: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms ease;
+    }
+
+    .theme-animation-layer.is-active {
+      opacity: 0.62;
+    }
+
+    .theme-animation-layer.is-active.is-muted {
+      opacity: 0.42;
+    }
+
+    .theme-animation-layer-normal {
+      top: -28px;
+      left: -28px;
+      width: calc(100% + 56px);
+      height: calc(100% + 56px);
+    }
+
+    .theme-animation-layer-immersive {
+      top: -6%;
+      left: -6%;
+      width: 112%;
+      height: 112%;
+    }
+
     .timer-ring-wrap::before {
       position: absolute;
       inset: 14%;
@@ -719,6 +749,7 @@
 
     .timer-ring-wrap::after {
       position: absolute;
+      z-index: 1;
       inset: 2px;
       border-radius: 50%;
       background: repeating-conic-gradient(from -1deg, var(--line-strong) 0deg 0.8deg, transparent 0.8deg 15deg);
@@ -730,6 +761,8 @@
     }
 
     .timer-ring {
+      position: relative;
+      z-index: 2;
       display: block;
       width: 100%;
       height: 100%;
@@ -758,6 +791,7 @@
 
     .timer-readout {
       position: absolute;
+      z-index: 3;
       inset: 0;
       display: flex;
       flex-direction: column;
@@ -2461,10 +2495,12 @@
       width: min(66vw, 760px);
       aspect-ratio: 1;
       place-items: center;
+      isolation: isolate;
     }
 
     .immersive-ring {
       position: absolute;
+      z-index: 1;
       inset: 0;
       width: 100%;
       height: 100%;
@@ -2482,6 +2518,8 @@
     }
 
     .immersive-time {
+      position: relative;
+      z-index: 2;
       max-width: 100%;
       margin: 0;
       color: var(--text);
@@ -2639,6 +2677,13 @@
             <span class="theme-toggle-mark" aria-hidden="true"></span>
             <span>{{ themeLabel }}</span>
           </button>
+          <button
+            class="theme-toggle theme-animation-toggle"
+            type="button"
+            :aria-pressed="themeAnimationEnabled"
+            :aria-label="themeAnimationToggleLabel"
+            @click="toggleThemeAnimation"
+          >主题动效 {{ themeAnimationEnabled ? '开' : '关' }}</button>
         </div>
       </header>
 
@@ -2663,6 +2708,7 @@
 
             <div class="timer-stage">
               <div class="timer-ring-wrap">
+                <canvas ref="normalAnimationCanvas" class="theme-animation-layer theme-animation-layer-normal" aria-hidden="true"></canvas>
                 <svg class="timer-ring" viewBox="0 0 240 240" aria-hidden="true">
                   <circle class="ring-beacon" cx="120" cy="120" r="116" fill="none" stroke-width="1" stroke-dasharray="1 9"></circle>
                   <circle class="ring-track" cx="120" cy="120" r="104" fill="none" stroke-width="9"></circle>
@@ -2730,6 +2776,7 @@
               <span class="immersive-halo" aria-hidden="true"></span>
               <p class="section-kicker immersive-kicker">{{ phaseLabel }} · 第 {{ completedFocusInRound || 1 }} / 4 轮</p>
               <div class="immersive-clock-wrap">
+                <canvas ref="immersiveAnimationCanvas" class="theme-animation-layer theme-animation-layer-immersive" aria-hidden="true"></canvas>
                 <svg class="immersive-ring" viewBox="0 0 240 240" aria-hidden="true">
                   <circle class="ring-track" cx="120" cy="120" r="112" fill="none" stroke-width="1"></circle>
                   <circle
@@ -3030,6 +3077,12 @@
   </div>
 
   <script src="sound.js"></script>
+  <script src="theme-animations.js"></script>
+  <script src="theme-anim-fire.js"></script>
+  <script src="theme-anim-ice.js"></script>
+  <script src="theme-anim-forest.js"></script>
+  <script src="theme-anim-desert.js"></script>
+  <script src="theme-anim-snow.js"></script>
 
   <script>
     (function () {
@@ -3037,6 +3090,7 @@
 
       const STORAGE_KEY = "pomo-todo:v1";
       const THEME_STORAGE_KEY = "pomo-todo:theme:v1";
+      const THEME_ANIMATION_STORAGE_KEY = "pomo-todo:theme-animation:v1";
       const DATA_VERSION = 1;
       const PHASE_LABELS = {
         focus: "专注",
@@ -3290,7 +3344,39 @@
           { immediate: true }
         );
 
-        return { nextThemeName, themeLabel, themeToggleLabel, toggleTheme };
+        return { theme, nextThemeName, themeLabel, themeToggleLabel, toggleTheme };
+      }
+
+      function useThemeAnimationPreference() {
+        const enabled = Vue.ref(true);
+
+        try {
+          const stored = window.localStorage.getItem(THEME_ANIMATION_STORAGE_KEY);
+          if (stored === "0") {
+            enabled.value = false;
+          } else if (stored === "1") {
+            enabled.value = true;
+          }
+        } catch (error) {
+        }
+
+        const toggleLabel = Vue.computed(() => enabled.value ? "关闭主题动效" : "开启主题动效");
+
+        function toggle() {
+          enabled.value = !enabled.value;
+        }
+
+        Vue.watch(
+          enabled,
+          (value) => {
+            try {
+              window.localStorage.setItem(THEME_ANIMATION_STORAGE_KEY, value ? "1" : "0");
+            } catch (error) {
+            }
+          }
+        );
+
+        return { enabled, toggleLabel, toggle };
       }
 
       function useTasks(data, currentDate) {
@@ -3985,6 +4071,8 @@
         return {
           activePreset,
           presetOptions: PRESET_OPTIONS,
+          phase,
+          displaySeconds,
           phaseLabel,
           isRestPhase,
           isRunning,
@@ -4010,6 +4098,7 @@
             const tasks = useTasks(data, todayKey);
             const calendar = useCalendar(data, todayKey);
             const theme = useTheme();
+            const themeAnimation = useThemeAnimationPreference();
 
             function addPomoToDay() {
               const key = todayKey.value;
@@ -4028,6 +4117,64 @@
             const timerCard = Vue.ref(null);
             const immersiveOpenButton = Vue.ref(null);
             const immersiveExitButton = Vue.ref(null);
+            const normalAnimationCanvas = Vue.ref(null);
+            const immersiveAnimationCanvas = Vue.ref(null);
+            const animationController = window.PomodoroThemeAnimations
+              ? window.PomodoroThemeAnimations.createController({
+                getCanvas: function (view) {
+                  const canvas = view === "immersive" ? immersiveAnimationCanvas.value : normalAnimationCanvas.value;
+                  return canvas || document.querySelector(`.theme-animation-layer-${view}`);
+                }
+              })
+              : null;
+            const shouldAnimateTheme = Vue.computed(() => {
+              return themeAnimation.enabled.value && pomodoro.isRunning.value && pomodoro.phase.value === "focus";
+            });
+            const isThemeAnimationFinalMinute = Vue.computed(() => {
+              return pomodoro.phase.value === "focus" &&
+                pomodoro.isRunning.value &&
+                pomodoro.displaySeconds.value <= 60 &&
+                pomodoro.displaySeconds.value > 0;
+            });
+            const themeAnimationView = Vue.computed(() => isImmersive.value ? "immersive" : "normal");
+
+            function updateThemeAnimation() {
+              if (!animationController) {
+                return;
+              }
+              animationController.update({
+                theme: theme.theme.value,
+                active: shouldAnimateTheme.value,
+                view: themeAnimationView.value,
+                finalMinute: isThemeAnimationFinalMinute.value
+              });
+            }
+
+            Vue.watch(
+              [theme.theme, shouldAnimateTheme, themeAnimationView, isThemeAnimationFinalMinute],
+              () => Vue.nextTick(updateThemeAnimation),
+              { immediate: true }
+            );
+
+            Vue.watch(pomodoro.ritualState, (value, previousValue) => {
+              if (value === "complete" && previousValue !== "complete" && animationController) {
+                animationController.clearNow();
+              }
+            });
+
+            function resetTimer() {
+              if (animationController) {
+                animationController.clearNow();
+              }
+              pomodoro.reset();
+            }
+
+            function selectPreset(presetKey) {
+              if (presetKey !== pomodoro.activePreset.value && TIME_PRESETS[presetKey] && animationController) {
+                animationController.clearNow();
+              }
+              pomodoro.selectPreset(presetKey);
+            }
 
             function leaveImmersive() {
               isImmersive.value = false;
@@ -4127,6 +4274,7 @@
 
             Vue.onMounted(() => {
               scheduleNextDayTick();
+              updateThemeAnimation();
               document.addEventListener("fullscreenchange", handleFullscreenChange);
               document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
               document.addEventListener("keydown", handleImmersiveKeydown, true);
@@ -4141,6 +4289,9 @@
               document.removeEventListener("fullscreenchange", handleFullscreenChange);
               document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
               document.removeEventListener("keydown", handleImmersiveKeydown, true);
+              if (animationController) {
+                animationController.dispose();
+              }
             });
 
             function exportToday() {
@@ -4181,6 +4332,8 @@
               isImmersive,
               immersiveOpenButton,
               immersiveExitButton,
+              normalAnimationCanvas,
+              immersiveAnimationCanvas,
               enterImmersive,
               exitImmersive,
               weekdayText,
@@ -4188,6 +4341,9 @@
               themeLabel: theme.themeLabel,
               themeToggleLabel: theme.themeToggleLabel,
               toggleTheme: theme.toggleTheme,
+              themeAnimationEnabled: themeAnimation.enabled,
+              themeAnimationToggleLabel: themeAnimation.toggleLabel,
+              toggleThemeAnimation: themeAnimation.toggle,
               activePreset: pomodoro.activePreset,
               presetOptions: pomodoro.presetOptions,
               phaseLabel: pomodoro.phaseLabel,
@@ -4200,9 +4356,9 @@
               ringDashOffset: pomodoro.ringDashOffset,
               immersiveRingCircumference: `${pomodoro.immersiveRingCircumference}`,
               immersiveRingDashOffset: pomodoro.immersiveRingDashOffset,
-              selectPreset: pomodoro.selectPreset,
+              selectPreset,
               toggleTimer: pomodoro.toggle,
-              resetTimer: pomodoro.reset,
+              resetTimer,
               exportToday,
               newTaskTitle: tasks.newTaskTitle,
               taskFeedback: tasks.taskFeedback,
